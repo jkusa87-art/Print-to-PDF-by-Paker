@@ -1,0 +1,7 @@
+Print to PDF by Paker – składniki zewnętrzne / third-party components
+
+PDFsharp – Copyright (c) 2005-2025 empira Software GmbH, Troisdorf, Germany. Licencja MIT / MIT License.
+https://github.com/empira/PDFsharp
+
+Drukarka korzysta z wbudowanego w Windows sterownika „Microsoft Print To PDF”.
+The printer uses the Microsoft Print To PDF driver built into Windows.
