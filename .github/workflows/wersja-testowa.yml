@@ -1,0 +1,39 @@
+# Buduje instalator do przetestowania – nic nie publikuje.
+# Uruchamia się ręcznie (Actions → Wersja testowa → Run workflow) albo po wypchnięciu gałęzi test-*.
+name: Wersja testowa
+
+on:
+  push:
+    branches: ['test-*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Numer wersji (np. 0.9.2)'
+        default: '0.9.2'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Numer wersji
+        shell: bash
+        run: |
+          V="${{ inputs.version }}"
+          if [ -z "$V" ]; then V="${GITHUB_REF_NAME#test-}"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+      - name: Budowanie programu
+        run: dotnet publish PakerPDF/PakerPDF.csproj -c Release -o publish -p:PublishReadyToRun=true -p:Version=${{ env.VERSION }}
+      - name: Instalator (NSIS)
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=${{ env.VERSION }} /DSRCDIR=..\publish installer\pakerpdf.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PakerPDF-test-${{ env.VERSION }}
+          path: installer/PakerPDF-Setup-${{ env.VERSION }}.exe
+          retention-days: 14

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PakerPdf</RootNamespace>
+    <AssemblyName>PakerPDF</AssemblyName>
+    <ApplicationIcon>pakerpdf.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Version>0.9.1</Version>
+    <Product>Print to PDF by Paker</Product>
+    <Company>Paker</Company>
+    <Description>Print to PDF by Paker – darmowa drukarka PDF i łączenie plików w jeden PDF</Description>
+    <Copyright>Licencja MIT</Copyright>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>pl;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="PDFsharp" Version="6.2.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="pakerpdf.ico" LogicalName="pakerpdf.ico" />
+    <EmbeddedResource Include="pakerpdf-logo.png" LogicalName="pakerpdf-logo.png" />
+  </ItemGroup>
+</Project>

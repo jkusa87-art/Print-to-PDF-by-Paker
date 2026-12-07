@@ -1,0 +1,261 @@
+using System.Diagnostics;
+
+namespace PakerPdf;
+
+internal static class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        // ── polecenia instalatora (uruchamiane jako administrator) ──
+        if (args.Length > 0 && args[0] is "--install-printer" or "--uninstall-printer")
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(App.InstallLogPath)!);
+            using var log = new StreamWriter(App.InstallLogPath, append: true);
+            log.WriteLine($"── {DateTime.Now:yyyy-MM-dd HH:mm:ss} {args[0]}");
+            try { return args[0] == "--install-printer" ? Printer.Install(log) : Printer.Uninstall(log); }
+            catch (Exception ex) { log.WriteLine(ex.ToString()); return 1; }
+        }
+
+        bool agent = args.Contains("--agent");
+        var files = args.Where(a => !a.StartsWith("--")).ToList();
+        // start z Windows wyłączony w ustawieniach
+        if (agent && files.Count == 0 && !Settings.GetBool("StartWithWindows", true)) return 0;
+
+        using var single = new SingleInstance();
+        if (!single.IsFirst)
+        {
+            // program już działa – przekaż mu pliki albo poproś o pokazanie okna
+            var lines = files.Count > 0 ? files.Select(f => "ADD\t" + Path.GetFullPath(f)) : agent ? Array.Empty<string>() : new[] { "SHOW" };
+            if (lines.Any()) SingleInstance.Send(lines);
+            return 0;
+        }
+
+        ApplicationConfiguration.Initialize();
+        Theme.InitProcess();
+        Application.Run(new App(single, showWindow: !agent || files.Count > 0, files));
+        return 0;
+    }
+}
+
+/// <summary>Program w tle: ikona przy zegarze, odbiór wydruków i okno główne.</summary>
+internal sealed class App : ApplicationContext
+{
+    public static string InstallLogPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Paker", "PrintToPDF", "install.log");
+
+    public static bool Exiting { get; private set; }
+    public static Icon Icon { get; } = LoadIcon();
+    private static App? _current;
+
+    private MainForm _form;
+    private readonly NotifyIcon _tray;
+    private readonly SpoolWatcher _watcher;
+    private readonly SynchronizationContext _ui;
+
+    public App(SingleInstance single, bool showWindow, List<string> files)
+    {
+        _current = this;
+        _form = new MainForm();
+        _ = _form.Handle; // utwórz uchwyt, by Invoke działał zanim okno będzie widoczne
+        _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+
+        _tray = new NotifyIcon { Icon = Icon, Text = "Print to PDF by Paker", Visible = true };
+        BuildTrayMenu();
+        _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
+        _tray.BalloonTipClicked += (_, _) =>
+        {
+            if (_lastAutoSaved != null && File.Exists(_lastAutoSaved)) Shell("/select,\"" + _lastAutoSaved + "\"", explorer: true);
+            else ShowWindow();
+        };
+
+        CleanOldJobs();
+
+        _watcher = new SpoolWatcher();
+        _watcher.Received += (path, name) => _ui.Post(_ => OnPrinted(path, name), null);
+
+        single.Listen(line => _ui.Post(_ =>
+        {
+            if (line.StartsWith("ADD\t")) { _form.AddFiles(new[] { line[4..] }); ShowWindow(); }
+            else if (line == "SHOW") ShowWindow();
+        }, null));
+
+        if (files.Count > 0) _form.AddFiles(files);
+        if (showWindow) ShowWindow();
+    }
+
+    private string? _lastAutoSaved;
+
+    private void BuildTrayMenu()
+    {
+        var menu = new ContextMenuStrip();
+        menu.Items.Add(L.T("Otwórz Print to PDF by Paker", "Open Print to PDF by Paker"), null, (_, _) => ShowWindow()).Font = new Font(menu.Font, FontStyle.Bold);
+        menu.Items.Add(L.T("Ustawienia…", "Settings…"), null, (_, _) => OpenSettings());
+        menu.Items.Add(L.T("Ustawienia drukarek Windows", "Windows printer settings"), null, (_, _) => Shell("ms-settings:printers"));
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(L.T("Zakończ", "Exit"), null, (_, _) => ExitApp());
+        var old = _tray.ContextMenuStrip;
+        _tray.ContextMenuStrip = menu;
+        old?.Dispose();
+    }
+
+    /// <summary>Nowy wydruk: do okna albo (tryb automatyczny) od razu do folderu.</summary>
+    private void OnPrinted(string path, string name)
+    {
+        if (Settings.GetBool("AutoSave", false))
+        {
+            try
+            {
+                string dir = SettingsForm.AutoSaveFolder;
+                Directory.CreateDirectory(dir);
+                string dest = SpoolWatcher.Unique(Path.Combine(dir, name + ".pdf"));
+                File.Move(path, dest);
+                _lastAutoSaved = dest;
+                if (Settings.GetBool("OpenAfterSave", true)) Shell(dest);
+                else _tray.ShowBalloonTip(4000, "Print to PDF by Paker",
+                    L.T("Zapisano: ", "Saved: ") + dest + L.T("\nKliknij, aby pokazać w folderze.", "\nClick to show in folder."), ToolTipIcon.Info);
+                return;
+            }
+            catch (Exception ex)
+            {
+                _tray.ShowBalloonTip(5000, "Print to PDF by Paker",
+                    L.T("Nie udało się zapisać automatycznie – wydruk jest w oknie programu. ", "Automatic save failed – the printout is in the program window. ") + ex.Message, ToolTipIcon.Warning);
+            }
+        }
+        _lastAutoSaved = null;
+        _form.AddPrintJob(path, name);
+        ShowWindow();
+    }
+
+    /// <summary>Okno ustawień (z okna głównego albo z ikony przy zegarze).</summary>
+    public static void OpenSettings()
+    {
+        var app = _current;
+        if (app == null) return;
+        if (!app._form.Visible) app.ShowWindow();
+        using var f = new SettingsForm();
+        if (f.ShowDialog(app._form) != DialogResult.OK) return;
+
+        if (f.LanguageChanged)
+        {
+            // nowe okno w nowym języku, z tą samą listą dokumentów
+            var old = app._form;
+            var items = old.ExportItems();
+            string name = old.FileNameText;
+            var bounds = old.Bounds;
+            app._form = new MainForm();
+            _ = app._form.Handle;
+            app._form.ImportItems(items, name);
+            app._form.StartPosition = FormStartPosition.Manual;
+            app._form.Bounds = bounds;
+            old.Hide();
+            old.Dispose();
+            app.BuildTrayMenu();
+            app.ShowWindow();
+        }
+        else
+        {
+            app._form.ApplyTheme();
+            app._form.SyncSettings();
+        }
+    }
+
+    /// <summary>Instalacja/naprawa drukarki z uprawnieniami administratora.</summary>
+    public static void InstallPrinterElevated(IWin32Window owner)
+    {
+        try
+        {
+            var p = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--install-printer") { UseShellExecute = true, Verb = "runas" });
+            p?.WaitForExit();
+        }
+        catch { return; /* użytkownik odmówił uprawnień */ }
+        if (!Printer.IsInstalled())
+            MessageBox.Show(owner, L.T("Nie udało się zainstalować drukarki. Szczegóły: ", "Could not install the printer. Details: ") + InstallLogPath,
+                "Print to PDF by Paker", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    private void ShowWindow()
+    {
+        _form.RefreshPrinterBar();
+        if (!_form.Visible) _form.Show();
+        if (_form.WindowState == FormWindowState.Minimized) _form.WindowState = FormWindowState.Normal;
+        // wyciągnij okno na wierzch nawet, gdy aktywny jest inny program (np. Word, z którego drukowano)
+        _form.TopMost = true;
+        _form.Activate();
+        _form.TopMost = false;
+        _form.BringToFront();
+    }
+
+    public static void ShowHiddenHintOnce()
+    {
+        if (_current == null || Settings.GetBool("HiddenHintShown", false)) return;
+        Settings.SetBool("HiddenHintShown", true);
+        _current._tray.ShowBalloonTip(5000, "Print to PDF by Paker",
+            L.T("Program działa dalej w tle i czeka na wydruki. Ikona jest przy zegarze.",
+                "The program keeps running in the background, waiting for printouts. Its icon is next to the clock."), ToolTipIcon.Info);
+    }
+
+    private void ExitApp()
+    {
+        if (_form.HasUnsaved)
+        {
+            ShowWindow();
+            if (MessageBox.Show(_form, L.T("Na liście są niezapisane wydruki. Zakończyć mimo to? Zostaną utracone.",
+                                           "There are unsaved printouts in the list. Exit anyway? They will be lost."),
+                    "Print to PDF by Paker", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        }
+        Exiting = true;
+        _watcher.Dispose();
+        _tray.Visible = false;
+        _tray.Dispose();
+        _form.Close();
+        ExitThread();
+    }
+
+    /// <summary>Usuwa pozostałości wydruków starszych niż 7 dni (np. po wyłączeniu komputera bez zapisu).</summary>
+    private static void CleanOldJobs()
+    {
+        try
+        {
+            foreach (var f in Directory.EnumerateFiles(SpoolWatcher.JobsDir))
+                if (File.GetLastWriteTime(f) < DateTime.Now.AddDays(-7)) try { File.Delete(f); } catch { }
+        }
+        catch { }
+    }
+
+    private static void Shell(string target, bool explorer = false)
+    {
+        try
+        {
+            Process.Start(explorer ? new ProcessStartInfo("explorer.exe", target) : new ProcessStartInfo(target) { UseShellExecute = true });
+        }
+        catch { }
+    }
+
+    private static Icon LoadIcon()
+    {
+        try
+        {
+            using var s = typeof(App).Assembly.GetManifestResourceStream("pakerpdf.ico");
+            if (s != null) return new Icon(s);
+        }
+        catch { }
+        return SystemIcons.Application;
+    }
+
+    public static Bitmap Logo(int px)
+    {
+        var bmp = new Bitmap(px, px);
+        try
+        {
+            using var s = typeof(App).Assembly.GetManifestResourceStream("pakerpdf-logo.png");
+            using var src = s != null ? Image.FromStream(s) : Icon.ToBitmap();
+            using var g = Graphics.FromImage(bmp);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            g.DrawImage(src, new Rectangle(0, 0, px, px));
+        }
+        catch { }
+        return bmp;
+    }
+}
