@@ -1,10 +1,15 @@
-# Publikuje wydanie: po wypchnięciu znacznika v* (np. v0.9.1) buduje instalator
-# i tworzy Release z opisem z pliku release-notes/<znacznik>.md.
+# Po opublikowaniu wydania (Releases → Draft a new release, znacznik v*, np. v0.9.1)
+# buduje instalator i dołącza go do tego wydania.
 name: Wydanie
 
 on:
-  push:
-    tags: ['v*']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Znacznik istniejącego wydania (np. v0.9.1)'
+        required: true
 
 permissions:
   contents: write
@@ -13,13 +18,19 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
+      - name: Znacznik
+        shell: bash
+        run: |
+          T="${{ github.event.release.tag_name }}"
+          if [ -z "$T" ]; then T="${{ inputs.tag }}"; fi
+          echo "TAG=$T" >> "$GITHUB_ENV"
+          echo "VERSION=${T#v}" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Numer wersji
-        shell: bash
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
       - name: Budowanie programu
         run: dotnet publish PakerPDF/PakerPDF.csproj -c Release -o publish -p:PublishReadyToRun=true -p:Version=${{ env.VERSION }}
       - name: Instalator (NSIS)
@@ -30,7 +41,5 @@ jobs:
       - name: Wydanie na GitHubie
         uses: softprops/action-gh-release@v2
         with:
-          name: Print to PDF by Paker ${{ env.VERSION }}
-          body_path: release-notes/${{ github.ref_name }}.md
+          tag_name: ${{ env.TAG }}
           files: installer/PakerPDF-Setup-${{ env.VERSION }}.exe
-          make_latest: true
