@@ -62,6 +62,11 @@ Przycisk **⚙ Ustawienia** w prawym dolnym rogu okna (albo prawy przycisk na ik
 - **Uruchamiaj razem z Windows**,
 - **Zainstaluj / napraw drukarkę**, gdyby zniknęła z listy drukarek.
 
+### Aktualizacje
+Program sam sprawdza raz dziennie, czy na GitHubie jest nowa wersja, i proponuje aktualizację jednym kliknięciem
+(pobiera instalator, sprawdza jego sumę kontrolną i instaluje go po cichu). Niezapisane wydruki wracają na listę po aktualizacji.
+Ręcznie: **⚙ Ustawienia → Aktualizacje → Sprawdź teraz**. Automatyczne sprawdzanie można tam wyłączyć.
+
 ### Odinstalowanie
 Ustawienia Windows → Aplikacje → **Print to PDF by Paker** → Odinstaluj. Drukarka zostanie usunięta razem z programem.
 
@@ -74,7 +79,13 @@ Ustawienia Windows → Aplikacje → **Print to PDF by Paker** → Odinstaluj. D
 w Windows funkcji „Microsoft Print to PDF” – musi być włączona w *Funkcjach systemu Windows*.
 Szczegóły instalacji: `C:\ProgramData\Paker\PrintToPDF\install.log`.
 
-**Czy coś jest wysyłane do internetu?** Nie. Program działa wyłącznie na Twoim komputerze.
+**Czy coś jest wysyłane do internetu?** Nie. Wydruki i pliki nigdy nie opuszczają komputera. Jedyne połączenie to
+sprawdzenie raz dziennie, czy na GitHubie jest nowa wersja (można je wyłączyć w ustawieniach).
+
+## 💬 Opinie i sugestie
+Masz pomysł, uwagę albo coś nie działa? **[Napisz opinię albo zgłoś błąd](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/issues/new/choose)** –
+każda wiadomość pomaga ulepszyć program. To samo znajdziesz w programie: ⚙ Ustawienia → Projekt.
+Jeśli program Ci się przydaje, zostaw ⭐ na GitHubie – dzięki temu łatwiej go znaleźć innym.
 
 ## Jak to działa (dla dociekliwych)
 Drukarka używa wbudowanego w Windows sterownika *Microsoft Print To PDF*, ale zamiast okna „Zapisz jako” zapisuje wydruk

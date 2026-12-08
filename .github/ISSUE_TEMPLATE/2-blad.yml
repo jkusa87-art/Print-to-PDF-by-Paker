@@ -1,0 +1,37 @@
+name: 🐞 Zgłoś błąd
+description: Coś nie działa tak, jak powinno.
+title: "[Błąd] "
+labels: ["błąd"]
+body:
+  - type: textarea
+    id: co
+    attributes:
+      label: Co się stało?
+      description: Opisz krótko problem. Możesz wkleić zrzut ekranu (Ctrl+V).
+    validations:
+      required: true
+  - type: textarea
+    id: kroki
+    attributes:
+      label: Jak to powtórzyć?
+      placeholder: |
+        1. Drukuję z programu …
+        2. Klikam …
+        3. Pojawia się …
+  - type: input
+    id: wersja
+    attributes:
+      label: Wersja programu
+      description: ⚙ Ustawienia → Aktualizacje → „Zainstalowana wersja”
+      placeholder: np. 0.9.2
+  - type: input
+    id: windows
+    attributes:
+      label: Wersja Windows
+      placeholder: np. Windows 11 24H2
+  - type: textarea
+    id: log
+    attributes:
+      label: Dziennik instalacji drukarki (jeśli problem dotyczy drukarki)
+      description: Zawartość pliku C:\ProgramData\Paker\PrintToPDF\install.log
+      render: text

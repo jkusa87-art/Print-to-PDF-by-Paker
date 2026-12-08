@@ -44,7 +44,11 @@ internal sealed class App : ApplicationContext
     public static string InstallLogPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Paker", "PrintToPDF", "install.log");
 
+    public const string Name = "Print to PDF by Paker";
     public static bool Exiting { get; private set; }
+    public static bool HasUnsavedPrintouts => _current?._form.HasUnsaved == true;
+    private ReleaseInfo? _pendingUpdate;
+    private System.Windows.Forms.Timer? _updateTimer;
     public static Icon Icon { get; } = LoadIcon();
     private static App? _current;
 
@@ -65,7 +69,8 @@ internal sealed class App : ApplicationContext
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
         _tray.BalloonTipClicked += (_, _) =>
         {
-            if (_lastAutoSaved != null && File.Exists(_lastAutoSaved)) Shell("/select,\"" + _lastAutoSaved + "\"", explorer: true);
+            if (_pendingUpdate != null) { var u = _pendingUpdate; _pendingUpdate = null; ShowWindow(); UpdateForm.Show(_form, u, manual: false); }
+            else if (_lastAutoSaved != null && File.Exists(_lastAutoSaved)) Shell("/select,\"" + _lastAutoSaved + "\"", explorer: true);
             else ShowWindow();
         };
 
@@ -81,7 +86,28 @@ internal sealed class App : ApplicationContext
         }, null));
 
         if (files.Count > 0) _form.AddFiles(files);
-        if (showWindow) ShowWindow();
+        // wydruki niezapisane przed zamknięciem programu lub aktualizacją – wracają na listę
+        var restored = RestoreJobs();
+        if (showWindow || restored > 0) ShowWindow();
+
+        // aktualizacje: pierwsze sprawdzenie po 30 s, potem co 6 godzin (samo sprawdzenie i tak najwyżej raz na dobę)
+        _updateTimer = new System.Windows.Forms.Timer { Interval = 30_000 };
+        _updateTimer.Tick += async (_, _) =>
+        {
+            _updateTimer.Interval = 6 * 3600_000;
+            var info = await Updater.CheckInBackgroundAsync();
+            if (info == null || Exiting) return;
+            if (_form.Visible) UpdateForm.Show(_form, info, manual: false);
+            else
+            {
+                _pendingUpdate = info;
+                _lastAutoSaved = null;
+                _tray.ShowBalloonTip(8000, Name,
+                    L.T($"Dostępna jest nowa wersja {info.Version.ToString(3)}. Kliknij, aby zaktualizować.",
+                        $"Version {info.Version.ToString(3)} is available. Click to update."), ToolTipIcon.Info);
+            }
+        };
+        _updateTimer.Start();
     }
 
     private string? _lastAutoSaved;
@@ -92,6 +118,10 @@ internal sealed class App : ApplicationContext
         menu.Items.Add(L.T("Otwórz Print to PDF by Paker", "Open Print to PDF by Paker"), null, (_, _) => ShowWindow()).Font = new Font(menu.Font, FontStyle.Bold);
         menu.Items.Add(L.T("Ustawienia…", "Settings…"), null, (_, _) => OpenSettings());
         menu.Items.Add(L.T("Ustawienia drukarek Windows", "Windows printer settings"), null, (_, _) => Shell("ms-settings:printers"));
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(L.T("Sprawdź aktualizacje", "Check for updates"), null, async (_, _) => { ShowWindow(); await Updater.CheckManuallyAsync(_form); });
+        menu.Items.Add(L.T("Przekaż opinię / sugestię…", "Send feedback / suggestion…"), null, (_, _) => Updater.Open(Updater.FeedbackPage));
+        menu.Items.Add(L.T("Strona projektu (GitHub)", "Project page (GitHub)"), null, (_, _) => Updater.Open(Updater.ProjectPage));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(L.T("Zakończ", "Exit"), null, (_, _) => ExitApp());
         var old = _tray.ContextMenuStrip;
@@ -111,6 +141,7 @@ internal sealed class App : ApplicationContext
                 string dest = SpoolWatcher.Unique(Path.Combine(dir, name + ".pdf"));
                 File.Move(path, dest);
                 _lastAutoSaved = dest;
+                _pendingUpdate = null;
                 if (Settings.GetBool("OpenAfterSave", true)) Shell(dest);
                 else _tray.ShowBalloonTip(4000, "Print to PDF by Paker",
                     L.T("Zapisano: ", "Saved: ") + dest + L.T("\nKliknij, aby pokazać w folderze.", "\nClick to show in folder."), ToolTipIcon.Info);
@@ -203,13 +234,39 @@ internal sealed class App : ApplicationContext
             if (MessageBox.Show(_form, L.T("Na liście są niezapisane wydruki. Zakończyć mimo to? Zostaną utracone.",
                                            "There are unsaved printouts in the list. Exit anyway? They will be lost."),
                     "Print to PDF by Paker", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            _form.DiscardAll();
         }
         Exiting = true;
+        _updateTimer?.Stop();
         _watcher.Dispose();
         _tray.Visible = false;
         _tray.Dispose();
         _form.Close();
         ExitThread();
+    }
+
+    /// <summary>Zamknięcie przed cichą instalacją aktualizacji – niezapisane wydruki zostają na dysku i wrócą po uruchomieniu.</summary>
+    public static void ExitForUpdate()
+    {
+        Exiting = true;
+        if (_current != null) { _current._tray.Visible = false; _current._tray.Dispose(); }
+        Environment.Exit(0);
+    }
+
+    /// <summary>Przywraca na listę wydruki, które zostały w folderze programu (niezapisane). Zwraca ich liczbę.</summary>
+    private int RestoreJobs()
+    {
+        int n = 0;
+        try
+        {
+            foreach (var f in Directory.EnumerateFiles(SpoolWatcher.JobsDir, "*.pdf").OrderBy(File.GetLastWriteTime))
+            {
+                _form.AddPrintJob(f, Path.GetFileNameWithoutExtension(f));
+                n++;
+            }
+        }
+        catch { }
+        return n;
     }
 
     /// <summary>Usuwa pozostałości wydruków starszych niż 7 dni (np. po wyłączeniu komputera bez zapisu).</summary>
