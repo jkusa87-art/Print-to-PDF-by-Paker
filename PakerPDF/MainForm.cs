@@ -615,6 +615,9 @@ internal sealed class MainForm : Form
 
     public bool HasUnsaved => Items.Any(i => i.Temp);
 
+    /// <summary>Usuwa wszystko z listy bez pytania (wydruki tymczasowe razem z plikami).</summary>
+    public void DiscardAll() => ClearAll(false);
+
     /// <summary>Po zmianie ustawień: zgodność pola „Otwórz po zapisaniu”.</summary>
     public void SyncSettings() => _open.Checked = Settings.GetBool("OpenAfterSave", true);
 

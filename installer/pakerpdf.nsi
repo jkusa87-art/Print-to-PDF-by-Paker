@@ -1,4 +1,4 @@
-; Instalator „Print to PDF by Paker” – NSIS 3, kodowanie UTF-8
+﻿; Instalator „Print to PDF by Paker” – NSIS 3, kodowanie UTF-8
 ; Instaluje program dla wszystkich użytkowników (drukarka wymaga uprawnień administratora).
 Unicode true
 ManifestDPIAware true
@@ -88,6 +88,16 @@ LangString M_X64 ${LANG_ENGLISH} "This program requires 64-bit Windows 10 or 11.
 LangString M_SHORTCUT ${LANG_POLISH} "Drukarka PDF i łączenie plików w jeden PDF"
 LangString M_SHORTCUT ${LANG_ENGLISH} "PDF printer and combining files into one PDF"
 
+; Po cichej aktualizacji z programu (/RUN) uruchom go ponownie – na koncie użytkownika, bez uprawnień administratora.
+Function .onInstSuccess
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/RUN" $R1
+  ${IfNot} ${Errors}
+    Exec '"$WINDIR\explorer.exe" "$INSTDIR\${EXE}"'
+  ${EndIf}
+FunctionEnd
+
 ; Uruchomienie programu na koncie użytkownika (bez uprawnień administratora) – przez Eksploratora.
 Function RunAsUser
   Exec '"$WINDIR\explorer.exe" "$INSTDIR\${EXE}"'
@@ -157,7 +167,13 @@ Section "Program" SecMain
 SectionEnd
 
 Function .onInit
-  !insertmacro MUI_LANGDLL_DISPLAY
+  ; aktualizacja z programu (/S /UPDATE /RUN) – bez pytania o język
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/UPDATE" $R1
+  ${If} ${Errors}
+    !insertmacro MUI_LANGDLL_DISPLAY
+  ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "$(M_X64)"
     Abort

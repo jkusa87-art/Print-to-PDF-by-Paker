@@ -33,6 +33,10 @@ Free for everyone, including companies, schools and public offices. No ads, no s
 3. The program window opens with your document. Print more documents or add files, arrange them and click **Save as PDF…**.
 4. **⚙ Settings** (bottom-right corner): language, theme, automatic saving folder, open PDF after saving, start with Windows, printer repair.
 
+**Updates:** the program checks GitHub once a day and offers a one-click update (Settings → Updates → Check now; can be turned off).
+
+**Feedback:** [send feedback or report a bug](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/issues/new/choose) – also available in Settings → Project. A ⭐ helps others find the program.
+
 Uninstall via Windows Settings → Apps → Print to PDF by Paker – the printer is removed too.
 
 ## How it works

@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace PakerPdf;
 
 /// <summary>Okno „Ustawienia”: język, motyw, co robić z wydrukiem, start z Windows, drukarka.</summary>
@@ -10,7 +8,7 @@ internal sealed class SettingsForm : Form
     private readonly RadioButton _modeWindow = new(), _modeAuto = new();
     private readonly TextBox _folder = new() { ReadOnly = true };
     private readonly Button _browse = new();
-    private readonly CheckBox _openAfter = new(), _startup = new();
+    private readonly CheckBox _openAfter = new(), _startup = new(), _autoUpdate = new();
     private readonly Label _printerState = new();
     private readonly Button _printerBtn = new();
 
@@ -105,16 +103,37 @@ internal sealed class SettingsForm : Form
         Full(pr);
         RefreshPrinter();
 
-        // ── o programie + przyciski ──
-        var about = new LinkLabel
+        // ── aktualizacje ──
+        Full(Head(L.T("Aktualizacje", "Updates")));
+        _autoUpdate.Text = L.T("Sprawdzaj automatycznie, czy jest nowa wersja (raz dziennie)", "Check automatically for a new version (once a day)");
+        _autoUpdate.AutoSize = true;
+        _autoUpdate.Checked = Updater.AutoCheck;
+        Full(_autoUpdate);
+        var up = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
+        up.Controls.Add(new Label { AutoSize = true, Margin = new Padding(0, 7, 10, 0),
+            Text = L.T($"Zainstalowana wersja: {Updater.Current.ToString(3)}", $"Installed version: {Updater.Current.ToString(3)}") });
+        var check = new Button { Text = L.T("Sprawdź teraz", "Check now"), AutoSize = true };
+        check.Click += async (_, _) => { check.Enabled = false; await Updater.CheckManuallyAsync(this); check.Enabled = true; };
+        up.Controls.Add(check);
+        Full(up);
+
+        // ── projekt ──
+        Full(Head(L.T("Projekt", "Project")));
+        var links = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(0) };
+        LinkLabel Link(string text, string url)
         {
-            AutoSize = true, Margin = new Padding(0, 14, 0, 0),
-            Text = $"Print to PDF by Paker {Application.ProductVersion.Split('+')[0]} · " + L.T("z rodziny programów Paker", "part of the Paker family"),
-        };
-        int li = about.Text.IndexOf("Paker", about.Text.IndexOf('·'));
-        about.LinkArea = new LinkArea(li, 5);
-        about.LinkClicked += (_, _) => { try { Process.Start(new ProcessStartInfo("https://github.com/jkusa87-art/Paker") { UseShellExecute = true }); } catch { } };
-        Full(about);
+            var l = new LinkLabel { Text = text, AutoSize = true, Margin = new Padding(0, 3, 0, 3) };
+            l.LinkClicked += (_, _) => Updater.Open(url);
+            links.Controls.Add(l);
+            return l;
+        }
+        Link(L.T("Strona projektu na GitHubie", "Project page on GitHub"), Updater.ProjectPage);
+        Link(L.T("Przekaż opinię / sugestię albo zgłoś błąd", "Send feedback / a suggestion or report a bug"), Updater.FeedbackPage);
+        Link(L.T("Co nowego (wszystkie wersje)", "What's new (all versions)"), $"https://github.com/{Updater.Repo}/releases");
+        Link(L.T("Paker – archiwizator ZIP, RAR, 7z (z tej samej rodziny)", "Paker – ZIP, RAR, 7z archiver (same family)"), "https://github.com/jkusa87-art/Paker");
+        Full(links);
+        Full(new Label { AutoSize = true, ForeColor = Color.Gray, Margin = new Padding(0, 6, 0, 0),
+            Text = L.T("Darmowy także dla firm, szkół i urzędów. Licencja MIT.", "Free for everyone, including companies, schools and offices. MIT licence.") });
 
         var buttons = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, Margin = new Padding(0, 14, 0, 0) };
         var cancel = new Button { Text = L.T("Anuluj", "Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true, MinimumSize = new Size(90, 0) };
@@ -165,6 +184,7 @@ internal sealed class SettingsForm : Form
         Settings.Set("AutoSaveFolder", _folder.Text);
         Settings.SetBool("OpenAfterSave", _openAfter.Checked);
         Settings.SetBool("StartWithWindows", _startup.Checked);
+        Updater.AutoCheck = _autoUpdate.Checked;
         L.Reload();
         return true;
     }

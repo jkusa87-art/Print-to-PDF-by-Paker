@@ -1,4 +1,4 @@
-MIT License
+﻿MIT License
 
 Copyright (c) 2026 Autorzy programu Paker
 
@@ -21,6 +21,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------
-Print to PDF by Paker korzysta z biblioteki PDFsharp
-(Copyright (c) 2005-2025 empira Software GmbH, Troisdorf, Germany), licencja MIT.
-Drukarka używa wbudowanego w Windows sterownika „Microsoft Print To PDF”.
+Print to PDF by Paker – składniki zewnętrzne / third-party components
+
+PDFsharp – Copyright (c) 2005-2025 empira Software GmbH, Troisdorf, Germany. Licencja MIT / MIT License.
+https://github.com/empira/PDFsharp
+
+Drukarka korzysta z wbudowanego w Windows sterownika „Microsoft Print To PDF”.
+The printer uses the Microsoft Print To PDF driver built into Windows.
