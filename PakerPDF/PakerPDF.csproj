@@ -11,7 +11,7 @@
     <ApplicationIcon>pakerpdf.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>0.9.1</Version>
+    <Version>0.9.2</Version>
     <Product>Print to PDF by Paker</Product>
     <Company>Paker</Company>
     <Description>Print to PDF by Paker – darmowa drukarka PDF i łączenie plików w jeden PDF</Description>
