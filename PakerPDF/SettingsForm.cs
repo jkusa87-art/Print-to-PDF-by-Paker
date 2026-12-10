@@ -90,7 +90,7 @@ internal sealed class SettingsForm : Form
         Full(Head(L.T("System", "System")));
         _startup.Text = L.T("Uruchamiaj razem z Windows (czeka w tle na wydruki)", "Start with Windows (waits for printouts in the background)");
         _startup.AutoSize = true;
-        _startup.Checked = Settings.GetBool("StartWithWindows", true);
+        _startup.Checked = Store.IsPackaged ? Store.GetStartupEnabled() : Settings.GetBool("StartWithWindows", true);
         Full(_startup);
 
         var pr = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
@@ -100,10 +100,23 @@ internal sealed class SettingsForm : Form
         _printerBtn.Click += (_, _) => { App.InstallPrinterElevated(this); RefreshPrinter(); };
         pr.Controls.Add(_printerState);
         pr.Controls.Add(_printerBtn);
+        if (Store.IsPackaged) // pakiet MSIX nie usuwa drukarki przy odinstalowaniu – trzeba ją usunąć przed odinstalowaniem
+        {
+            var rm = new Button { Text = L.T("Usuń drukarkę", "Remove printer"), AutoSize = true };
+            rm.Click += (_, _) => { App.RemovePrinterElevated(this); RefreshPrinter(); };
+            pr.Controls.Add(rm);
+        }
         Full(pr);
         RefreshPrinter();
 
-        // ── aktualizacje ──
+        // ── aktualizacje (w wersji ze Sklepu robi je Microsoft Store) ──
+        if (Store.IsPackaged)
+        {
+            Full(Head(L.T("Aktualizacje", "Updates")));
+            Full(new Label { AutoSize = true, Margin = new Padding(0, 3, 0, 3),
+                Text = L.T($"Wersja {Updater.Current.ToString(3)}. Aktualizacje instaluje Microsoft Store.", $"Version {Updater.Current.ToString(3)}. Updates are installed by Microsoft Store.") });
+        }
+        else {
         Full(Head(L.T("Aktualizacje", "Updates")));
         _autoUpdate.Text = L.T("Sprawdzaj automatycznie, czy jest nowa wersja (raz dziennie)", "Check automatically for a new version (once a day)");
         _autoUpdate.AutoSize = true;
@@ -116,6 +129,7 @@ internal sealed class SettingsForm : Form
         check.Click += async (_, _) => { check.Enabled = false; await Updater.CheckManuallyAsync(this); check.Enabled = true; };
         up.Controls.Add(check);
         Full(up);
+        }
 
         // ── projekt ──
         Full(Head(L.T("Projekt", "Project")));
@@ -184,7 +198,8 @@ internal sealed class SettingsForm : Form
         Settings.Set("AutoSaveFolder", _folder.Text);
         Settings.SetBool("OpenAfterSave", _openAfter.Checked);
         Settings.SetBool("StartWithWindows", _startup.Checked);
-        Updater.AutoCheck = _autoUpdate.Checked;
+        if (Store.IsPackaged) Store.SetStartupEnabled(_startup.Checked);
+        else Updater.AutoCheck = _autoUpdate.Checked;
         L.Reload();
         return true;
     }

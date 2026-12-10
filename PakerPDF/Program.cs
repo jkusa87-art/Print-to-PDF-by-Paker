@@ -19,8 +19,10 @@ internal static class Program
 
         bool agent = args.Contains("--agent");
         var files = args.Where(a => !a.StartsWith("--")).ToList();
-        // start z Windows wyłączony w ustawieniach
-        if (agent && files.Count == 0 && !Settings.GetBool("StartWithWindows", true)) return 0;
+        // wersja ze Sklepu: Windows uruchamia program „zadaniem startowym” pakietu (bez argumentów) – działamy wtedy w tle
+        if (Store.LaunchedByStartupTask()) agent = true;
+        // start z Windows wyłączony w ustawieniach (w wersji ze Sklepu pilnuje tego sam Windows)
+        else if (agent && files.Count == 0 && !Settings.GetBool("StartWithWindows", true)) return 0;
 
         using var single = new SingleInstance();
         if (!single.IsFirst)
@@ -92,6 +94,7 @@ internal sealed class App : ApplicationContext
 
         // aktualizacje: pierwsze sprawdzenie po 30 s, potem co 6 godzin (samo sprawdzenie i tak najwyżej raz na dobę)
         _updateTimer = new System.Windows.Forms.Timer { Interval = 30_000 };
+        if (!Store.IsPackaged) // w wersji ze Sklepu aktualizuje Microsoft Store
         _updateTimer.Tick += async (_, _) =>
         {
             _updateTimer.Interval = 6 * 3600_000;
@@ -107,7 +110,7 @@ internal sealed class App : ApplicationContext
                         $"Version {info.Version.ToString(3)} is available. Click to update."), ToolTipIcon.Info);
             }
         };
-        _updateTimer.Start();
+        if (!Store.IsPackaged) _updateTimer.Start();
     }
 
     private string? _lastAutoSaved;
@@ -119,7 +122,8 @@ internal sealed class App : ApplicationContext
         menu.Items.Add(L.T("Ustawienia…", "Settings…"), null, (_, _) => OpenSettings());
         menu.Items.Add(L.T("Ustawienia drukarek Windows", "Windows printer settings"), null, (_, _) => Shell("ms-settings:printers"));
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(L.T("Sprawdź aktualizacje", "Check for updates"), null, async (_, _) => { ShowWindow(); await Updater.CheckManuallyAsync(_form); });
+        if (!Store.IsPackaged)
+            menu.Items.Add(L.T("Sprawdź aktualizacje", "Check for updates"), null, async (_, _) => { ShowWindow(); await Updater.CheckManuallyAsync(_form); });
         menu.Items.Add(L.T("Przekaż opinię / sugestię…", "Send feedback / suggestion…"), null, (_, _) => Updater.Open(Updater.FeedbackPage));
         menu.Items.Add(L.T("Strona projektu (GitHub)", "Project page (GitHub)"), null, (_, _) => Updater.Open(Updater.ProjectPage));
         menu.Items.Add(new ToolStripSeparator());
@@ -196,12 +200,26 @@ internal sealed class App : ApplicationContext
     {
         try
         {
-            var p = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--install-printer") { UseShellExecute = true, Verb = "runas" });
-            p?.WaitForExit();
+            if (Store.IsPackaged) Printer.RunElevated(install: true);
+            else
+            {
+                var p = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--install-printer") { UseShellExecute = true, Verb = "runas" });
+                p?.WaitForExit();
+            }
         }
         catch { return; /* użytkownik odmówił uprawnień */ }
         if (!Printer.IsInstalled())
             MessageBox.Show(owner, L.T("Nie udało się zainstalować drukarki. Szczegóły: ", "Could not install the printer. Details: ") + InstallLogPath,
+                "Print to PDF by Paker", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    /// <summary>Usunięcie drukarki z systemu (wersja ze Sklepu: pakiet MSIX nie usuwa jej sam przy odinstalowaniu programu).</summary>
+    public static void RemovePrinterElevated(IWin32Window owner)
+    {
+        try { Printer.RunElevated(install: false); }
+        catch { return; /* użytkownik odmówił uprawnień */ }
+        if (Printer.IsInstalled())
+            MessageBox.Show(owner, L.T("Nie udało się usunąć drukarki.", "Could not remove the printer."),
                 "Print to PDF by Paker", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
