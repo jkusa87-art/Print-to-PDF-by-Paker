@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Manifest pakietu MSIX dla Microsoft Store. __VERSION__ podmienia automatyczne budowanie (GitHub Actions).
-     Name i Publisher w Identity muszą być takie jak w Partner Center (Zarządzanie produktem → Tożsamość produktu). -->
+     Name w Identity musi być taki jak w Partner Center (Zarządzanie produktem → Tożsamość produktu) – po zarezerwowaniu nazwy produktu popraw tutaj, jeśli się różni. Publisher to identyfikator konta (taki sam jak w Pakerze). -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -8,8 +8,8 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap desktop rescap">
 
-  <Identity Name="__IDENTITY_NAME__"
-            Publisher="__IDENTITY_PUBLISHER__"
+  <Identity Name="JacekKusa.PrintToPDFbyPaker"
+            Publisher="CN=40E89852-A1EC-4C78-9613-D5CF88CF9602"
             Version="__VERSION__"
             ProcessorArchitecture="x64" />
 
