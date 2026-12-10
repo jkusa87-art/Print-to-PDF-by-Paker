@@ -6,7 +6,7 @@
 Print from any program – Word, Excel, a web browser, invoicing software – and the printout lands in a window where you can
 add more documents and **save everything as one PDF**. A free alternative to PDFCreator.
 
-Free for everyone, including companies, schools and public offices. No ads, no sign-up. MIT licence.
+Free for everyone, including companies, schools and public offices. No ads, no sign-up. GNU GPL v3 licence – the name and logo are not covered by it (see [NOTICE.md](NOTICE.md)).
 
 *Polski: [README.md](README.md)*
 

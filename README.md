@@ -6,7 +6,7 @@
 Drukujesz z dowolnego programu – Worda, Excela, przeglądarki, programu do faktur – a wydruk trafia do okna,
 w którym możesz dołożyć kolejne dokumenty i **zapisać wszystko jako jeden PDF**. Darmowy zamiennik PDFCreatora.
 
-Darmowy dla wszystkich – także dla firm, szkół i urzędów. Bez reklam, bez rejestracji. Licencja MIT.
+Darmowy dla wszystkich – także dla firm, szkół i urzędów. Bez reklam, bez rejestracji. Licencja GNU GPL v3 – nazwa i logo nie są nią objęte (szczegóły w [NOTICE.md](NOTICE.md)).
 
 *English: [README.en.md](README.en.md)*
 
