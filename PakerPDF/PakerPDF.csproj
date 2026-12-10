@@ -15,7 +15,7 @@
     <Product>Print to PDF by Paker</Product>
     <Company>Paker</Company>
     <Description>Print to PDF by Paker – darmowa drukarka PDF i łączenie plików w jeden PDF</Description>
-    <Copyright>Licencja MIT</Copyright>
+    <Copyright>Copyright © 2026 jkusa87-art – licencja GPL v3</Copyright>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <InvariantGlobalization>false</InvariantGlobalization>

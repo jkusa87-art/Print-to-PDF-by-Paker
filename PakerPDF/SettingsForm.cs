@@ -133,7 +133,7 @@ internal sealed class SettingsForm : Form
         Link(L.T("Paker – archiwizator ZIP, RAR, 7z (z tej samej rodziny)", "Paker – ZIP, RAR, 7z archiver (same family)"), "https://github.com/jkusa87-art/Paker");
         Full(links);
         Full(new Label { AutoSize = true, ForeColor = Color.Gray, Margin = new Padding(0, 6, 0, 0),
-            Text = L.T("Darmowy także dla firm, szkół i urzędów. Licencja MIT.", "Free for everyone, including companies, schools and offices. MIT licence.") });
+            Text = L.T("Darmowy także dla firm, szkół i urzędów. Licencja GNU GPL v3.", "Free for everyone, including companies, schools and offices. GNU GPL v3 licence.") });
 
         var buttons = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill, Margin = new Padding(0, 14, 0, 0) };
         var cancel = new Button { Text = L.T("Anuluj", "Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true, MinimumSize = new Size(90, 0) };
