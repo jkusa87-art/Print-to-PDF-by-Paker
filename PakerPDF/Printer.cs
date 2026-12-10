@@ -41,8 +41,14 @@ internal static class Printer
         }
         catch (Exception ex) { log.WriteLine("Folder kolejki: " + ex.Message); return 2; }
 
+        int rc = RunPowerShell(InstallScript(), log);
+        return rc;
+    }
+
+    private static string InstallScript()
+    {
         string port = Ps(PortFile), name = Ps(Name), drv = Ps(Driver);
-        string script = $@"
+        return $@"
 $ErrorActionPreference = 'Stop'
 $port = '{port}'; $name = '{name}'; $drv = '{drv}'
 if (-not (Get-PrinterDriver -Name $drv -ErrorAction SilentlyContinue)) {{
@@ -63,23 +69,51 @@ if (Get-Printer -Name $name -ErrorAction SilentlyContinue) {{ Remove-Printer -Na
 Add-Printer -Name $name -DriverName $drv -PortName $port
 Write-Output 'OK'
 ";
-        int rc = RunPowerShell(script, log);
-        return rc;
     }
 
-    /// <summary>Usuwa drukarkę i jej port (przy odinstalowaniu).</summary>
-    public static int Uninstall(TextWriter log)
-    {
-        string script = $@"
+    private static string UninstallScript() => $@"
 $port = '{Ps(PortFile)}'; $name = '{Ps(Name)}'
 Remove-Printer -Name $name -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 500
 Remove-PrinterPort -Name $port -ErrorAction SilentlyContinue
 Write-Output 'OK'
 ";
-        int rc = RunPowerShell(script, log);
+
+    /// <summary>Usuwa drukarkę i jej port (przy odinstalowaniu).</summary>
+    public static int Uninstall(TextWriter log)
+    {
+        int rc = RunPowerShell(UninstallScript(), log);
         try { if (Directory.Exists(SpoolDir)) Directory.Delete(SpoolDir, true); } catch { }
         return rc;
+    }
+
+    /// <summary>
+    /// Wersja ze Sklepu: program z pakietu MSIX nie ma uprawnień administratora, więc sam uruchamia PowerShell
+    /// z oknem UAC (ten sam skrypt co instalator). Folder kolejki dostaje prawa dla użytkowników w tym samym skrypcie.
+    /// </summary>
+    public static int RunElevated(bool install)
+    {
+        string script = install
+            ? $@"
+$dir = '{Ps(SpoolDir)}'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+icacls (Split-Path $dir) /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null
+" + InstallScript()
+            : UninstallScript() + $@"
+Remove-Item -Recurse -Force '{Ps(Path.GetDirectoryName(SpoolDir)!)}' -ErrorAction SilentlyContinue
+";
+        string ps = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
+        var psi = new ProcessStartInfo(ps)
+        {
+            UseShellExecute = true,
+            Verb = "runas",
+            WindowStyle = ProcessWindowStyle.Hidden,
+            Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " +
+                        Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)),
+        };
+        using var p = Process.Start(psi)!;
+        p.WaitForExit();
+        return p.ExitCode;
     }
 
     private static string Ps(string s) => s.Replace("'", "''");

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Manifest pakietu MSIX dla Microsoft Store. __VERSION__ podmienia automatyczne budowanie (GitHub Actions).
+     Name i Publisher w Identity muszą być takie jak w Partner Center (Zarządzanie produktem → Tożsamość produktu). -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+
+  <Identity Name="__IDENTITY_NAME__"
+            Publisher="__IDENTITY_PUBLISHER__"
+            Version="__VERSION__"
+            ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Print to PDF by Paker</DisplayName>
+    <PublisherDisplayName>Jacek Kusa</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Free PDF printer and PDF merger.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="pl-PL" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="PakerPDF" Executable="PakerPDF.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Print to PDF by Paker"
+                          Description="Free PDF printer and PDF merger."
+                          BackgroundColor="transparent"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png"
+                         Square71x71Logo="Assets\Square71x71Logo.png"
+                         Square310x310Logo="Assets\Square310x310Logo.png" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- start w tle po zalogowaniu (użytkownik wyłącza go w Ustawieniach programu albo Ustawieniach Windows → Aplikacje → Autostart) -->
+        <desktop:Extension Category="windows.startupTask" Executable="PakerPDF.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="PakerPDFStartup" Enabled="true" DisplayName="Print to PDF by Paker" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

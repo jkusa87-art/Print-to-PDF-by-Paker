@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
@@ -11,7 +11,7 @@
     <ApplicationIcon>pakerpdf.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>0.9.2</Version>
+    <Version>0.9.4</Version>
     <Product>Print to PDF by Paker</Product>
     <Company>Paker</Company>
     <Description>Print to PDF by Paker – darmowa drukarka PDF i łączenie plików w jeden PDF</Description>

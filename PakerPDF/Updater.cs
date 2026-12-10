@@ -96,7 +96,7 @@ internal static class Updater
     {
         try
         {
-            if (!AutoCheck || DateTime.UtcNow - LastCheck < TimeSpan.FromHours(20)) return null;
+            if (Store.IsPackaged || !AutoCheck || DateTime.UtcNow - LastCheck < TimeSpan.FromHours(20)) return null;
             var info = await GetLatestAsync();
             LastCheck = DateTime.UtcNow;
             if (info == null || info.Version <= Current || info.Tag == SkippedVersion) return null;
@@ -108,6 +108,7 @@ internal static class Updater
     /// <summary>Ręczne sprawdzenie (Ustawienia → Sprawdź teraz).</summary>
     public static async Task CheckManuallyAsync(IWin32Window owner)
     {
+        if (Store.IsPackaged) return; // aktualizuje Microsoft Store
         Cursor.Current = Cursors.WaitCursor;
         try
         {

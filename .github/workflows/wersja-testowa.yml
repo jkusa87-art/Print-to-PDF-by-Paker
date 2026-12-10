@@ -32,8 +32,21 @@ jobs:
           if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
           & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=${{ env.VERSION }} /DSRCDIR=..\publish installer\pakerpdf.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Pakiet MSIX dla Microsoft Store
+        run: |
+          $layout = "msix-layout"
+          New-Item -ItemType Directory -Force $layout | Out-Null
+          Copy-Item -Recurse publish\* $layout\
+          Get-ChildItem $layout -Filter *.pdb -Recurse | Remove-Item
+          Copy-Item -Recurse msix\Assets $layout\Assets
+          (Get-Content msix\AppxManifest.xml -Raw).Replace("__VERSION__", "${{ env.VERSION }}.0") | Set-Content -Encoding UTF8 $layout\AppxManifest.xml
+          $mk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $mk.FullName pack /d $layout /p "PrintToPDF-by-Paker-${{ env.VERSION }}-Store.msix" /o
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - uses: actions/upload-artifact@v4
         with:
           name: PakerPDF-test-${{ env.VERSION }}
-          path: installer/PakerPDF-Setup-${{ env.VERSION }}.exe
+          path: |
+            installer/PakerPDF-Setup-${{ env.VERSION }}.exe
+            PrintToPDF-by-Paker-${{ env.VERSION }}-Store.msix
           retention-days: 14
