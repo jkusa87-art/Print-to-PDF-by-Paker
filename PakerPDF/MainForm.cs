@@ -8,7 +8,7 @@ namespace PakerPdf;
 /// </summary>
 internal sealed class MainForm : Form
 {
-    public static readonly Color Accent = Color.FromArgb(211, 47, 47);
+    public static readonly Color Accent = Color.FromArgb(222, 98, 30);
 
     private sealed class Item
     {
@@ -70,9 +70,9 @@ internal sealed class MainForm : Form
 
         // ── pasek „drukarka nie jest zainstalowana” ──
         _printerBar.AutoSize = true; _printerBar.Dock = DockStyle.Top; _printerBar.Padding = new Padding(8); _printerBar.Margin = new Padding(0, 0, 0, 8);
-        _printerBar.BackColor = Color.FromArgb(255, 235, 230);
+        _printerBar.BackColor = Color.FromArgb(255, 241, 229);
         var pbFlow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false };
-        pbFlow.Controls.Add(new Label { AutoSize = true, ForeColor = Color.FromArgb(120, 20, 20), Margin = new Padding(0, 6, 10, 0),
+        pbFlow.Controls.Add(new Label { AutoSize = true, ForeColor = Color.FromArgb(125, 60, 10), Margin = new Padding(0, 6, 10, 0),
             Text = L.T("Drukarka „Print to PDF by Paker” nie jest zainstalowana.", "The “Print to PDF by Paker” printer is not installed.") });
         var installBtn = new Button { Text = L.T("Zainstaluj drukarkę", "Install printer"), AutoSize = true };
         installBtn.Click += (_, _) => { App.InstallPrinterElevated(this); RefreshPrinterBar(); };
@@ -211,10 +211,10 @@ internal sealed class MainForm : Form
         _save.BackColor = Accent;
         _save.ForeColor = Color.White;
         _save.FlatStyle = FlatStyle.Flat;
-        _save.FlatAppearance.BorderColor = Color.FromArgb(160, 30, 30);
+        _save.FlatAppearance.BorderColor = Color.FromArgb(168, 64, 10);
         _save.UseVisualStyleBackColor = false;
-        _printerBar.BackColor = Theme.IsDark ? Color.FromArgb(80, 30, 30) : Color.FromArgb(255, 235, 230);
-        foreach (Control c in _printerBar.Controls[0].Controls) if (c is Label l) l.ForeColor = Theme.IsDark ? Color.FromArgb(255, 200, 200) : Color.FromArgb(120, 20, 20);
+        _printerBar.BackColor = Theme.IsDark ? Color.FromArgb(76, 46, 28) : Color.FromArgb(255, 241, 229);
+        foreach (Control c in _printerBar.Controls[0].Controls) if (c is Label l) l.ForeColor = Theme.IsDark ? Color.FromArgb(255, 218, 185) : Color.FromArgb(125, 60, 10);
         _empty.BackColor = Theme.Surface;
         _empty.ForeColor = Theme.SubText;
         _empty.Parent!.BackColor = Theme.Surface;
