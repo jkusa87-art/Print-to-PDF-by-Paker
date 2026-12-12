@@ -27,5 +27,6 @@
   <ItemGroup>
     <EmbeddedResource Include="pakerpdf.ico" LogicalName="pakerpdf.ico" />
     <EmbeddedResource Include="pakerpdf-logo.png" LogicalName="pakerpdf-logo.png" />
+    <EmbeddedResource Include="pakerpdf-anim.gif" LogicalName="pakerpdf-anim.gif" />
   </ItemGroup>
 </Project>
