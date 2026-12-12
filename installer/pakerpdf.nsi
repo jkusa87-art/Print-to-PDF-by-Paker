@@ -50,6 +50,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !define MUI_WELCOMEPAGE_TITLE "$(T_WELCOME)"
 !define MUI_WELCOMEPAGE_TEXT "$(T_WELCOME_TEXT)"
 
+Page custom LangPageShow LangPageLeave
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeAnimShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE WelcomeAnimLeave
 !insertmacro MUI_PAGE_WELCOME
@@ -106,6 +107,7 @@ FunctionEnd
 
 !insertmacro MUI_LANGUAGE "Polish"
 !insertmacro MUI_LANGUAGE "English"
+!include "langpage.nsh"
 !insertmacro MUI_RESERVEFILE_LANGDLL
 
 LangString T_WELCOME ${LANG_POLISH} "Print to PDF by Paker"
@@ -213,7 +215,7 @@ Function .onInit
   ClearErrors
   ${GetOptions} $R0 "/UPDATE" $R1
   ${If} ${Errors}
-    !insertmacro MUI_LANGDLL_DISPLAY
+    Call LangParse
   ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "$(M_X64)"
