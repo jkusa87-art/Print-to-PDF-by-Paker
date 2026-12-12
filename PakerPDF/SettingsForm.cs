@@ -141,7 +141,7 @@ internal sealed class SettingsForm : Form
             links.Controls.Add(l);
             return l;
         }
-        Link(L.T("Strona projektu na GitHubie", "Project page on GitHub"), Updater.ProjectPage);
+        Link(L.T("Strona programu", "Program website"), Updater.ProjectPage);
         Link(L.T("Przekaż opinię / sugestię albo zgłoś błąd", "Send feedback / a suggestion or report a bug"), Updater.FeedbackPage);
         Link(L.T("Co nowego (wszystkie wersje)", "What's new (all versions)"), $"https://github.com/{Updater.Repo}/releases");
         Link(L.T("Paker – archiwizator ZIP, RAR, 7z (z tej samej rodziny)", "Paker – ZIP, RAR, 7z archiver (same family)"), "https://github.com/jkusa87-art/Paker");
