@@ -52,7 +52,11 @@ internal sealed class MainForm : Form
         var head = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 2, Margin = new Padding(0, 0, 0, 8) };
         head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         head.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        var logo = new PictureBox { Image = App.AnimatedLogo(), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(56, 56), Margin = new Padding(0, 0, 10, 0) };
+        var logo = new PictureBox { Image = App.Logo(128), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(56, 56), Margin = new Padding(0, 0, 10, 0) };
+        // animacja (drukarka drukuje) tylko po najechaniu kursorem na ikonę
+        var logoStill = logo.Image; Image? logoAnim = null;
+        logo.MouseEnter += (_, _) => { logoAnim ??= App.AnimatedLogo(); logo.Image = logoAnim; };
+        logo.MouseLeave += (_, _) => logo.Image = logoStill;
         head.Controls.Add(logo, 0, 0);
         head.SetRowSpan(logo, 2);
         head.Controls.Add(new Label { Text = "Print to PDF by Paker", AutoSize = true, Font = new Font("Segoe UI", 14f, FontStyle.Bold), Margin = new Padding(0, 4, 0, 0) }, 1, 0);
