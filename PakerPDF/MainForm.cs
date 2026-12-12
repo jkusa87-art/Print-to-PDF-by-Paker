@@ -63,8 +63,7 @@ internal sealed class MainForm : Form
         head.Controls.Add(new Label
         {
             AutoSize = true, ForeColor = Color.Gray, MaximumSize = new Size(640, 0),
-            Text = L.T("Drukuj z dowolnego programu na drukarce „Print to PDF by Paker” – dokument pojawi się tutaj. Dodaj kolejne wydruki lub pliki i zapisz wszystko jako jeden PDF.",
-                       "Print from any program to the “Print to PDF by Paker” printer – the document appears here. Add more printouts or files and save them all as one PDF."),
+            Text = L.T("drukuje do PDF z każdego programu", "prints to PDF from any program"),
         }, 1, 1);
         root.Controls.Add(head, 0, 0);
 
