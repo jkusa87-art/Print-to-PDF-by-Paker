@@ -15,7 +15,7 @@ internal sealed record ReleaseInfo(Version Version, string Tag, string Notes, st
 internal static class Updater
 {
     public const string Repo = "jkusa87-art/Print-to-PDF-by-Paker";
-    public static string ProjectPage => $"https://github.com/{Repo}";
+    public static string ProjectPage => "https://jkusa87-art.github.io/";
     public static string ReleasesPage => $"https://github.com/{Repo}/releases/latest";
     public static string FeedbackPage => $"https://github.com/{Repo}/issues/new/choose";
 

@@ -125,7 +125,7 @@ internal sealed class App : ApplicationContext
         if (!Store.IsPackaged)
             menu.Items.Add(L.T("Sprawdź aktualizacje", "Check for updates"), null, async (_, _) => { ShowWindow(); await Updater.CheckManuallyAsync(_form); });
         menu.Items.Add(L.T("Przekaż opinię / sugestię…", "Send feedback / suggestion…"), null, (_, _) => Updater.Open(Updater.FeedbackPage));
-        menu.Items.Add(L.T("Strona projektu (GitHub)", "Project page (GitHub)"), null, (_, _) => Updater.Open(Updater.ProjectPage));
+        menu.Items.Add(L.T("Strona programu", "Program website"), null, (_, _) => Updater.Open(Updater.ProjectPage));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(L.T("Zakończ", "Exit"), null, (_, _) => ExitApp());
         var old = _tray.ContextMenuStrip;
@@ -316,6 +316,18 @@ internal sealed class App : ApplicationContext
         }
         catch { }
         return SystemIcons.Application;
+    }
+
+    /// <summary>Animowane logo (6 klatek GIF) do nagłówka okna; PictureBox odtwarza GIF samodzielnie.</summary>
+    public static Image AnimatedLogo()
+    {
+        try
+        {
+            using var s = typeof(App).Assembly.GetManifestResourceStream("pakerpdf-anim.gif");
+            if (s != null) { var ms = new MemoryStream(); s.CopyTo(ms); ms.Position = 0; return Image.FromStream(ms); }
+        }
+        catch { }
+        return Logo(128);
     }
 
     public static Bitmap Logo(int px)
