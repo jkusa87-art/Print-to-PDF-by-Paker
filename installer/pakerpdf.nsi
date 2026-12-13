@@ -84,7 +84,8 @@ Function WelcomeAnimTick
   ${If} $AnimImg != ""
     ${NSD_FreeImage} $AnimImg
   ${EndIf}
-  ${NSD_SetImage} $mui.WelcomePage.Image "$PLUGINSDIR\wa$0.bmp" $AnimImg
+  ; rozciągnięty obraz – wypełnia cały panel (NSD_SetImage zostawiał białą przerwę pod grafiką)
+  ${NSD_SetStretchedImage} $mui.WelcomePage.Image "$PLUGINSDIR\wa$0.bmp" $AnimImg
   Pop $0
 FunctionEnd
 Function WelcomeAnimLeave
