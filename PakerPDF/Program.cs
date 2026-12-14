@@ -134,7 +134,7 @@ internal sealed class App : ApplicationContext
     }
 
     /// <summary>Nowy wydruk: do okna albo (tryb automatyczny) od razu do folderu.</summary>
-    private void OnPrinted(string path, string name)
+    private async void OnPrinted(string path, string name)
     {
         if (Settings.GetBool("AutoSave", false))
         {
@@ -144,6 +144,7 @@ internal sealed class App : ApplicationContext
                 Directory.CreateDirectory(dir);
                 string dest = SpoolWatcher.Unique(Path.Combine(dir, name + ".pdf"));
                 File.Move(path, dest);
+                if (Ocr.Enabled) await Task.Run(() => Ocr.MakeSearchable(dest));
                 _lastAutoSaved = dest;
                 _pendingUpdate = null;
                 if (Settings.GetBool("OpenAfterSave", true)) Shell(dest);

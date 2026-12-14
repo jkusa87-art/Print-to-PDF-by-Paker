@@ -546,6 +546,13 @@ internal sealed class MainForm : Form
     /// <summary>Jeden PDF z podanych pozycji. Pojedynczy PDF jest po prostu kopiowany (bez zmian w pliku).</summary>
     private static void SaveOne(List<Item> items, string dest, string title)
     {
+        SaveOneRaw(items, dest, title);
+        // strony-obrazy dostają niewidoczną warstwę tekstu – dzięki temu PDF da się edytować i przeszukiwać
+        if (Ocr.Enabled) Ocr.MakeSearchable(dest);
+    }
+
+    private static void SaveOneRaw(List<Item> items, string dest, string title)
+    {
         if (items.Count == 1 && PdfTools.IsPdf(items[0].Path))
         {
             if (!string.Equals(Path.GetFullPath(items[0].Path), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase))
