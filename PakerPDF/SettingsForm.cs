@@ -8,7 +8,7 @@ internal sealed class SettingsForm : Form
     private readonly RadioButton _modeWindow = new(), _modeAuto = new();
     private readonly TextBox _folder = new() { ReadOnly = true };
     private readonly Button _browse = new();
-    private readonly CheckBox _openAfter = new(), _startup = new(), _autoUpdate = new();
+    private readonly CheckBox _openAfter = new(), _startup = new(), _autoUpdate = new(), _ocr = new();
     private readonly Label _printerState = new();
     private readonly Button _printerBtn = new();
 
@@ -85,6 +85,12 @@ internal sealed class SettingsForm : Form
         _openAfter.Checked = Settings.GetBool("OpenAfterSave", true);
         _openAfter.Margin = new Padding(0, 8, 0, 0);
         Full(_openAfter);
+
+        _ocr.Text = L.T("Rozpoznawaj tekst na stronach-obrazach (OCR), żeby PDF dało się edytować i przeszukiwać", "Recognize text on image-only pages (OCR) so the PDF can be edited and searched");
+        _ocr.AutoSize = true;
+        _ocr.Checked = Ocr.Enabled;
+        _ocr.Margin = new Padding(0, 4, 0, 0);
+        Full(_ocr);
 
         // ── system ──
         Full(Head(L.T("System", "System")));
@@ -197,6 +203,7 @@ internal sealed class SettingsForm : Form
         Settings.SetBool("AutoSave", _modeAuto.Checked);
         Settings.Set("AutoSaveFolder", _folder.Text);
         Settings.SetBool("OpenAfterSave", _openAfter.Checked);
+        Settings.SetBool("Ocr", _ocr.Checked);
         Settings.SetBool("StartWithWindows", _startup.Checked);
         if (Store.IsPackaged) Store.SetStartupEnabled(_startup.Checked);
         else Updater.AutoCheck = _autoUpdate.Checked;
