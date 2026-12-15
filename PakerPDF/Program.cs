@@ -7,6 +7,10 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        // PDFsharp 6.2 (wersja Core) sam nie zna czcionek Windows – bez tego OCR nie mógł dołożyć warstwy tekstu
+        // („No appropriate font found for family name 'Arial'”), więc wydruki-obrazy nie dawały się edytować.
+        PdfSharp.Fonts.GlobalFontSettings.UseWindowsFontsUnderWindows = true;
+
         // ── polecenia instalatora (uruchamiane jako administrator) ──
         if (args.Length > 0 && args[0] is "--install-printer" or "--uninstall-printer")
         {

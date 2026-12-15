@@ -101,31 +101,58 @@ internal static class Ocr
         return res.Lines.Count == 0 ? null : (res, bmp.PixelWidth);
     }
 
-    /// <summary>Niewidoczny tekst (w pełni przezroczysty) w miejscach, gdzie OCR znalazł słowa.</summary>
+    /// <summary>
+    /// Niewidoczny tekst w miejscach, gdzie OCR znalazł słowa. Niewidoczność daje tryb renderowania tekstu 3
+    /// („Tr 3” – standard w PDF-ach po OCR): tekst istnieje (da się go zaznaczyć, wyszukać i edytować), ale nic nie rysuje.
+    /// Przezroczysty kolor nie wystarcza – PDFsharp przy alfa = 0 w ogóle nie zapisuje przezroczystości i tekst wychodzi czarny.
+    /// </summary>
     private static bool AddTextLayer(PdfPage page, OcrResult res, int pxW)
     {
         double k = page.Width.Point / pxW; // punkty na piksel obrazu
-        var brush = new XSolidBrush(XColor.FromArgb(0, 0, 0, 0));
-        using var g = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append, XPageDirection.Downwards);
+        var brush = XBrushes.Black;
+        var before = new HashSet<object>(page.Contents.Elements.Items.Select(i => (object)i));
         bool any = false;
-        foreach (var line in res.Lines)
-            foreach (var word in line.Words)
-            {
-                var r = word.BoundingRect;
-                if (string.IsNullOrWhiteSpace(word.Text) || r.Width <= 0 || r.Height <= 0) continue;
-                double size = Math.Clamp(Math.Round(r.Height * k * 0.8 * 2) / 2, 4, 96);
-                var font = new XFont("Arial", size, XFontStyleEx.Regular);
-                double natural = g.MeasureString(word.Text, font).Width;
-                if (natural <= 0) continue;
-                double sx = Math.Clamp(r.Width * k / natural, 0.2, 5);
-                var st = g.Save();
-                g.TranslateTransform(r.X * k, (r.Y + r.Height * 0.8) * k);
-                g.ScaleTransform(sx, 1);
-                g.DrawString(word.Text, font, brush, 0, 0, XStringFormats.BaseLineLeft);
-                g.Restore(st);
-                any = true;
-            }
-        return any;
+        var ref100 = new XFont("Arial", 100, XFontStyleEx.Regular);
+        var g = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append, XPageDirection.Downwards);
+        try
+        {
+            foreach (var line in res.Lines)
+                foreach (var word in line.Words)
+                {
+                    var r = word.BoundingRect;
+                    if (string.IsNullOrWhiteSpace(word.Text) || r.Width <= 0 || r.Height <= 0) continue;
+                    // Rozmiar liczony z szerokości słowa (metryki Arial), bez skalowania poziomego – tak samo liczy go edytor
+                    // PDF Editor by Paker; skalowanie zniekształcałoby w nim rozmiar czcionki i ramkę zakrywającą stary napis.
+                    double natural = g.MeasureString(word.Text, ref100).Width;
+                    if (natural <= 0) continue;
+                    double size = Math.Clamp(r.Width * k / natural * 100, 3, 200);
+                    var font = new XFont("Arial", size, XFontStyleEx.Regular);
+                    var st = g.Save();
+                    g.TranslateTransform(r.X * k, (r.Y + r.Height * 0.8) * k);
+                    g.DrawString(word.Text, font, brush, 0, 0, XStringFormats.BaseLineLeft);
+                    g.Restore(st);
+                    any = true;
+                }
+        }
+        finally { g.Dispose(); } // dopiero teraz PDFsharp zapisuje rysunek do strumienia strony
+        if (!any) return false;
+        MakeInvisible(page, before);
+        return true;
+    }
+
+    /// <summary>W świeżo dopisanych strumieniach strony wstawia „3 Tr” (tekst niewidoczny) na początku każdego bloku BT.</summary>
+    private static void MakeInvisible(PdfPage page, HashSet<object> before)
+    {
+        foreach (var it in page.Contents.Elements.Items)
+        {
+            if (before.Contains(it)) continue;
+            var dict = (it as PdfSharp.Pdf.Advanced.PdfReference)?.Value as PdfDictionary ?? it as PdfDictionary;
+            if (dict?.Stream == null) continue;
+            string txt = System.Text.Encoding.Latin1.GetString(dict.Stream.UnfilteredValue);
+            string patched = System.Text.RegularExpressions.Regex.Replace(txt, "(?m)^BT\\n", "BT\n3 Tr\n");
+            if (patched != txt)
+                dict.Stream.Value = System.Text.Encoding.Latin1.GetBytes(patched);
+        }
     }
 
     /// <summary>Czy strona ma prawdziwy tekst (operatory Tj/TJ w treści). Przy wątpliwościach zakłada, że ma – żeby nie dublować tekstu.</summary>
