@@ -35,7 +35,7 @@ internal sealed class MainForm : Form
         Font = new Font("Segoe UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(760, 500);
+        ClientSize = new Size(760, 532);
         MinimumSize = new Size(620, 420);
         KeyPreview = true;
         AllowDrop = true;
@@ -47,6 +47,7 @@ internal sealed class MainForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(root);
+        PakerAds.Attach(this, "print-to-pdf"); // baner z innymi programami Paker
 
         // ── nagłówek ──
         var head = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 2, Margin = new Padding(0, 0, 0, 8) };
