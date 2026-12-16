@@ -118,7 +118,7 @@ internal static class Updater
                 MessageBox.Show(owner, L.T("Nie udało się sprawdzić aktualizacji (brak połączenia z internetem?).",
                                            "Could not check for updates (no internet connection?)."), App.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
             else if (info.Version <= Current)
-                MessageBox.Show(owner, L.T($"Masz najnowszą wersję ({Current.ToString(3)}).", $"You have the latest version ({Current.ToString(3)})."),
+                MessageBox.Show(owner, L.F("Masz najnowszą wersję ({0}).", "You have the latest version ({0}).", Current.ToString(3)),
                     App.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
             else
                 UpdateForm.Show(owner, info, manual: true);
@@ -204,12 +204,12 @@ internal sealed class UpdateForm : Form
         var logo = new PictureBox { Image = App.Logo(112), SizeMode = PictureBoxSizeMode.Zoom, Location = new Point(16, 14), Size = new Size(56, 56) };
         var title = new Label
         {
-            Text = L.T($"Dostępna jest nowa wersja: {info.Version.ToString(3)}", $"A new version is available: {info.Version.ToString(3)}"),
+            Text = L.F("Dostępna jest nowa wersja: {0}", "A new version is available: {0}", info.Version.ToString(3)),
             Font = new Font("Segoe UI Semibold", 11f), Location = new Point(84, 16), Size = new Size(420, 26),
         };
         var sub = new Label
         {
-            Text = L.T($"Masz wersję {Updater.Current.ToString(3)}. Co nowego:", $"You have version {Updater.Current.ToString(3)}. What's new:"),
+            Text = L.F("Masz wersję {0}. Co nowego:", "You have version {0}. What's new:", Updater.Current.ToString(3)),
             Location = new Point(84, 44), Size = new Size(420, 20), ForeColor = Color.Gray,
         };
         var notes = new TextBox
@@ -264,7 +264,7 @@ internal sealed class UpdateForm : Form
         _status.Visible = false;
         _bar.Visible = true;
         _cts = new CancellationTokenSource();
-        var progress = new Progress<int>(p => { _bar.Value = Math.Clamp(p, 0, 100); Text = L.T($"{p}% – Pobieranie aktualizacji", $"{p}% – Downloading update"); });
+        var progress = new Progress<int>(p => { _bar.Value = Math.Clamp(p, 0, 100); Text = L.F("{0}% – Pobieranie aktualizacji", "{0}% – Downloading update", p); });
         try
         {
             var file = await Updater.DownloadAsync(_info, progress, _cts.Token);

@@ -12,11 +12,11 @@
 <header class="top">
   <img src="img/logo.png" data-anim="img/anim.webp" alt="" class="logo" width="56" height="56">
   <div class="brand">
-    <h1>Print to PDF <span class="by">by Paker</span></h1>
+    <h1><span data-i18n="appShort">Print to PDF</span> <span class="by">by Paker</span></h1>
     <p data-i18n="tagline">drukuje i konwertuje do PDF</p>
   </div>
   <div class="top-actions">
-    <button id="langBtn" class="ghost" aria-label="Language">EN</button>
+    <select id="langBtn" class="ghost" aria-label="Language"></select>
     <button id="settingsBtn" class="ghost" aria-label="Settings" hidden>⚙</button>
   </div>
 </header>
@@ -90,7 +90,7 @@
 
 <footer>
   <p><span data-i18n="fullVersion">Pełna wersja – wirtualna drukarka PDF dla każdego programu w Windows:</span>
-    <a href="https://jkusa87-art.github.io/">Print to PDF by Paker</a> ·
+    <a href="https://jkusa87-art.github.io/" data-i18n="appName">Print to PDF by Paker</a> ·
     <a href="https://github.com/jkusa87-art/Print-to-PDF-by-Paker">GitHub</a></p>
   <p class="muted small"><span data-i18n="free">Darmowy dla wszystkich – także firm, szkół i urzędów.</span>
     pdf-lib (MIT), fontkit (MIT), mammoth (BSD), DejaVu (Bitstream Vera). Print to PDF Web <span id="ver"></span></p>
@@ -98,13 +98,13 @@
 
 <dialog id="settings">
   <h2 data-i18n="settings"></h2>
-  <label><span data-i18n="language"></span><select id="setLang"><option value="pl">Polski</option><option value="en">English</option></select></label>
+  <label><span data-i18n="language"></span><select id="setLang"></select></label>
   <label><span data-i18n="theme"></span><select id="setTheme"><option value="system" data-i18n="themeSystem"></option><option value="light" data-i18n="themeLight"></option><option value="dark" data-i18n="themeDark"></option></select></label>
   <button id="updBtn" class="ghost" data-i18n="checkUpdate"></button>
   <p id="updMsg" class="muted small"></p>
   <button id="fbBtn" class="ghost" data-i18n="feedback"></button>
   <button id="projBtn" class="ghost" data-i18n="project"></button>
-  <p class="muted small">Print to PDF by Paker <span id="setVer"></span></p>
+  <p class="muted small"><span data-i18n="appName">Print to PDF by Paker</span> <span id="setVer"></span></p>
   <button id="setClose" class="primary" data-i18n="close"></button>
 </dialog>
 <dialog id="fb">

@@ -30,7 +30,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "Print to PDF by Paker";
+        Text = App.Name;
         Icon = App.Icon;
         Font = new Font("Segoe UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -60,7 +60,7 @@ internal sealed class MainForm : Form
         logo.MouseLeave += (_, _) => logo.Image = logoStill;
         head.Controls.Add(logo, 0, 0);
         head.SetRowSpan(logo, 2);
-        head.Controls.Add(new Label { Text = "Print to PDF by Paker", AutoSize = true, Font = new Font("Segoe UI", 14f, FontStyle.Bold), Margin = new Padding(0, 4, 0, 0) }, 1, 0);
+        head.Controls.Add(new Label { Text = App.Name, AutoSize = true, Font = new Font("Segoe UI", 14f, FontStyle.Bold), Margin = new Padding(0, 4, 0, 0) }, 1, 0);
         head.Controls.Add(new Label
         {
             AutoSize = true, ForeColor = Color.Gray, MaximumSize = new Size(640, 0),
@@ -246,7 +246,7 @@ internal sealed class MainForm : Form
     public void AddPrintJob(string pdfPath, string name)
     {
         AddItem(new Item { Path = pdfPath, Name = name, Temp = true }, L.T("wydruk", "printout"));
-        _status.Text = L.T($"Odebrano wydruk: {name}", $"Received printout: {name}");
+        _status.Text = L.F("Odebrano wydruk: {0}", "Received printout: {0}", name);
     }
 
     /// <summary>Pliki z dysku (okno „Dodaj”, przeciągnięcie, menu Eksploratora).</summary>
@@ -274,8 +274,8 @@ internal sealed class MainForm : Form
                 unsupported.Add(Path.GetFileName(f));
         }
         if (sentToPrinter.Count > 0)
-            _status.Text = L.T($"Wysłano do druku przez skojarzony program: {string.Join(", ", sentToPrinter)} – pojawi się na liście za chwilę.",
-                               $"Sent to print via its program: {string.Join(", ", sentToPrinter)} – it will appear in the list shortly.");
+            _status.Text = _sentText = L.F("Wysłano do druku przez skojarzony program: {0} – pojawi się na liście za chwilę.",
+                               "Sent to print via its program: {0} – it will appear in the list shortly.", string.Join(", ", sentToPrinter));
         if (unsupported.Count > 0)
             MessageBox.Show(this,
                 L.T("Tych plików nie da się dodać, bo żaden program na tym komputerze nie potrafi ich wydrukować:\n\n",
@@ -287,7 +287,7 @@ internal sealed class MainForm : Form
     private async Task ConvertAsync(string file)
     {
         string name = Path.GetFileName(file);
-        _status.Text = L.T($"Konwertuję: {name}…", $"Converting: {name}…");
+        _status.Text = L.F("Konwertuję: {0}…", "Converting: {0}…", name);
         try
         {
             string pdf = await Task.Run(() => DocConverter.ToPdf(file));
@@ -296,7 +296,7 @@ internal sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, L.T($"Nie udało się przekonwertować pliku {name}:\n\n", $"Could not convert {name}:\n\n") + ex.Message,
+            MessageBox.Show(this, L.F("Nie udało się przekonwertować pliku {0}:\n\n", "Could not convert {0}:\n\n", name) + ex.Message,
                 Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
@@ -337,10 +337,14 @@ internal sealed class MainForm : Form
     {
         int docs = _list.Items.Count;
         int pages = Items.Where(i => i.Pages > 0).Sum(i => i.Pages);
-        if (docs > 0 && !_status.Text.StartsWith(L.T("Wysłano", "Sent")))
-            _status.Text = L.T($"Na liście: {docs} {Plural(docs, "dokument", "dokumenty", "dokumentów")}, razem {pages} {Plural(pages, "strona", "strony", "stron")}.",
-                               $"In the list: {docs} document(s), {pages} page(s) in total.");
+        if (docs > 0 && _status.Text != _sentText)
+            _status.Text = L.Lang == "pl"
+                ? $"Na liście: {docs} {Plural(docs, "dokument", "dokumenty", "dokumentów")}, razem {pages} {Plural(pages, "strona", "strony", "stron")}."
+                : L.F("Na liście dokumentów: {0}, stron: {1}.", "In the list: {0} document(s), {1} page(s) in total.", docs, pages);
     }
+
+    /// <summary>Ostatni komunikat „Wysłano do druku…” – nie nadpisujemy go licznikiem dokumentów.</summary>
+    private string? _sentText;
 
     private static string Plural(int n, string one, string few, string many)
     {
@@ -512,7 +516,7 @@ internal sealed class MainForm : Form
 
         if (_open.Checked) OpenFile(d.FileName);
         ClearAll(false);
-        _status.Text = L.T($"Zapisano: {d.FileName}", $"Saved: {d.FileName}");
+        _status.Text = L.F("Zapisano: {0}", "Saved: {0}", d.FileName);
     }
 
     private void SaveEach()
@@ -541,7 +545,7 @@ internal sealed class MainForm : Form
         if (!ok) return;
         if (_open.Checked) OpenFile(d.SelectedPath);
         ClearAll(false);
-        _status.Text = L.T($"Zapisano {outputs.Count} plików PDF w folderze {d.SelectedPath}", $"Saved {outputs.Count} PDF files to {d.SelectedPath}");
+        _status.Text = L.F("Zapisano {0} plików PDF w folderze {1}", "Saved {0} PDF files to {1}", outputs.Count, d.SelectedPath);
     }
 
     /// <summary>Zapis w tle z kursorem oczekiwania; błędy pokazuje w okienku.</summary>

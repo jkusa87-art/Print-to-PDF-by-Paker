@@ -50,7 +50,8 @@ internal sealed class App : ApplicationContext
     public static string InstallLogPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Paker", "PrintToPDF", "install.log");
 
-    public const string Name = "Print to PDF by Paker";
+    /// <summary>Nazwa programu w języku interfejsu (nazwa drukarki to <see cref="Printer.Name"/>).</summary>
+    public static string Name => L.AppName;
     public static bool Exiting { get; private set; }
     public static bool HasUnsavedPrintouts => _current?._form.HasUnsaved == true;
     private ReleaseInfo? _pendingUpdate;
@@ -70,7 +71,7 @@ internal sealed class App : ApplicationContext
         _ = _form.Handle; // utwórz uchwyt, by Invoke działał zanim okno będzie widoczne
         _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 
-        _tray = new NotifyIcon { Icon = Icon, Text = "Print to PDF by Paker", Visible = true };
+        _tray = new NotifyIcon { Icon = Icon, Text = Name, Visible = true };
         BuildTrayMenu();
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
         _tray.BalloonTipClicked += (_, _) =>
@@ -110,8 +111,8 @@ internal sealed class App : ApplicationContext
                 _pendingUpdate = info;
                 _lastAutoSaved = null;
                 _tray.ShowBalloonTip(8000, Name,
-                    L.T($"Dostępna jest nowa wersja {info.Version.ToString(3)}. Kliknij, aby zaktualizować.",
-                        $"Version {info.Version.ToString(3)} is available. Click to update."), ToolTipIcon.Info);
+                    L.F("Dostępna jest nowa wersja {0}. Kliknij, aby zaktualizować.",
+                        "Version {0} is available. Click to update.", info.Version.ToString(3)), ToolTipIcon.Info);
             }
         };
         if (!Store.IsPackaged) _updateTimer.Start();
@@ -122,7 +123,7 @@ internal sealed class App : ApplicationContext
     private void BuildTrayMenu()
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add(L.T("Otwórz Print to PDF by Paker", "Open Print to PDF by Paker"), null, (_, _) => ShowWindow()).Font = new Font(menu.Font, FontStyle.Bold);
+        menu.Items.Add(L.F("Otwórz {0}", "Open {0}", Name), null, (_, _) => ShowWindow()).Font = new Font(menu.Font, FontStyle.Bold);
         menu.Items.Add(L.T("Ustawienia…", "Settings…"), null, (_, _) => OpenSettings());
         menu.Items.Add(L.T("Ustawienia drukarek Windows", "Windows printer settings"), null, (_, _) => Shell("ms-settings:printers"));
         menu.Items.Add(new ToolStripSeparator());
@@ -152,13 +153,13 @@ internal sealed class App : ApplicationContext
                 _lastAutoSaved = dest;
                 _pendingUpdate = null;
                 if (Settings.GetBool("OpenAfterSave", true)) Shell(dest);
-                else _tray.ShowBalloonTip(4000, "Print to PDF by Paker",
+                else _tray.ShowBalloonTip(4000, Name,
                     L.T("Zapisano: ", "Saved: ") + dest + L.T("\nKliknij, aby pokazać w folderze.", "\nClick to show in folder."), ToolTipIcon.Info);
                 return;
             }
             catch (Exception ex)
             {
-                _tray.ShowBalloonTip(5000, "Print to PDF by Paker",
+                _tray.ShowBalloonTip(5000, Name,
                     L.T("Nie udało się zapisać automatycznie – wydruk jest w oknie programu. ", "Automatic save failed – the printout is in the program window. ") + ex.Message, ToolTipIcon.Warning);
             }
         }
@@ -215,7 +216,7 @@ internal sealed class App : ApplicationContext
         catch { return; /* użytkownik odmówił uprawnień */ }
         if (!Printer.IsInstalled())
             MessageBox.Show(owner, L.T("Nie udało się zainstalować drukarki. Szczegóły: ", "Could not install the printer. Details: ") + InstallLogPath,
-                "Print to PDF by Paker", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     /// <summary>Usunięcie drukarki z systemu (wersja ze Sklepu: pakiet MSIX nie usuwa jej sam przy odinstalowaniu programu).</summary>
@@ -225,7 +226,7 @@ internal sealed class App : ApplicationContext
         catch { return; /* użytkownik odmówił uprawnień */ }
         if (Printer.IsInstalled())
             MessageBox.Show(owner, L.T("Nie udało się usunąć drukarki.", "Could not remove the printer."),
-                "Print to PDF by Paker", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private void ShowWindow()
@@ -244,7 +245,7 @@ internal sealed class App : ApplicationContext
     {
         if (_current == null || Settings.GetBool("HiddenHintShown", false)) return;
         Settings.SetBool("HiddenHintShown", true);
-        _current._tray.ShowBalloonTip(5000, "Print to PDF by Paker",
+        _current._tray.ShowBalloonTip(5000, Name,
             L.T("Program działa dalej w tle i czeka na wydruki. Ikona jest przy zegarze.",
                 "The program keeps running in the background, waiting for printouts. Its icon is next to the clock."), ToolTipIcon.Info);
     }
@@ -256,7 +257,7 @@ internal sealed class App : ApplicationContext
             ShowWindow();
             if (MessageBox.Show(_form, L.T("Na liście są niezapisane wydruki. Zakończyć mimo to? Zostaną utracone.",
                                            "There are unsaved printouts in the list. Exit anyway? They will be lost."),
-                    "Print to PDF by Paker", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                    App.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             _form.DiscardAll();
         }
         Exiting = true;

@@ -41,8 +41,9 @@ internal sealed class SettingsForm : Form
 
         // ── wygląd ──
         Full(Head(L.T("Wygląd", "Appearance")));
-        _lang.Items.AddRange(new object[] { L.T("Jak Windows", "Same as Windows"), "Polski", "English" });
-        _lang.SelectedIndex = Settings.Get("Language", "") switch { "pl" => 1, "en" => 2, _ => 0 };
+        _lang.Items.Add(L.T("Jak Windows", "Same as Windows"));
+        foreach (var c in L.Codes) _lang.Items.Add(L.Names[c]);
+        _lang.SelectedIndex = Math.Max(0, Array.IndexOf(L.Codes, Settings.Get("Language", "")) + 1);
         Pair(L.T("Język:", "Language:"), _lang);
         _theme.Items.AddRange(new object[] { L.T("Systemowy (jak Windows)", "System (like Windows)"), L.T("Jasny", "Light"), L.T("Ciemny", "Dark") });
         _theme.SelectedIndex = (int)Theme.Current;
@@ -120,7 +121,7 @@ internal sealed class SettingsForm : Form
         {
             Full(Head(L.T("Aktualizacje", "Updates")));
             Full(new Label { AutoSize = true, Margin = new Padding(0, 3, 0, 3),
-                Text = L.T($"Wersja {Updater.Current.ToString(3)}. Aktualizacje instaluje Microsoft Store.", $"Version {Updater.Current.ToString(3)}. Updates are installed by Microsoft Store.") });
+                Text = L.F("Wersja {0}. Aktualizacje instaluje Microsoft Store.", "Version {0}. Updates are installed by Microsoft Store.", Updater.Current.ToString(3)) });
         }
         else {
         Full(Head(L.T("Aktualizacje", "Updates")));
@@ -130,7 +131,7 @@ internal sealed class SettingsForm : Form
         Full(_autoUpdate);
         var up = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
         up.Controls.Add(new Label { AutoSize = true, Margin = new Padding(0, 7, 10, 0),
-            Text = L.T($"Zainstalowana wersja: {Updater.Current.ToString(3)}", $"Installed version: {Updater.Current.ToString(3)}") });
+            Text = L.F("Zainstalowana wersja: {0}", "Installed version: {0}", Updater.Current.ToString(3)) });
         var check = new Button { Text = L.T("Sprawdź teraz", "Check now"), AutoSize = true };
         check.Click += async (_, _) => { check.Enabled = false; await Updater.CheckManuallyAsync(this); check.Enabled = true; };
         up.Controls.Add(check);
@@ -196,7 +197,7 @@ internal sealed class SettingsForm : Form
                 return false;
             }
         }
-        string lang = _lang.SelectedIndex switch { 1 => "pl", 2 => "en", _ => "" };
+        string lang = _lang.SelectedIndex > 0 ? L.Codes[_lang.SelectedIndex - 1] : "";
         LanguageChanged = lang != Settings.Get("Language", "");
         Settings.Set("Language", lang);
         Theme.Current = (Theme.Mode)_theme.SelectedIndex;

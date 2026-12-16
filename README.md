@@ -29,7 +29,7 @@ Darmowy dla wszystkich – także dla firm, szkół i urzędów. Bez rejestracji
 - 🖱️ **Prawy przycisk myszy** na plikach PDF i zdjęciach: **„Połącz w PDF (Paker)”**.
 - 📄 **Inne dokumenty** (np. .docx, .xlsx, .txt) dodane do listy są automatycznie drukowane do PDF przez program, który je otwiera.
 - ⚡ **Zapis automatyczny** – jeśli chcesz, każdy wydruk od razu ląduje w wybranym folderze, bez żadnego okna.
-- 🌗 Motyw **jasny, ciemny** albo systemowy; język **polski** lub **angielski**.
+- 🌗 Motyw **jasny, ciemny** albo systemowy; 14 języków (język systemu, a gdy go brak – angielski; do zmiany w ustawieniach).
 - 🏷️ Sensowne nazwy plików – zamiast „Poczta.txt — Notatnik” po prostu „Poczta”.
 
 ## Instrukcja
@@ -57,7 +57,7 @@ Szybciej: zaznacz pliki PDF/zdjęcia w Eksploratorze → prawy przycisk → **Po
 
 ### Ustawienia
 Przycisk **⚙ Ustawienia** w prawym dolnym rogu okna (albo prawy przycisk na ikonie przy zegarze):
-- **Język** – jak Windows, polski albo angielski,
+- **Język** – jak Windows albo jeden z 14 (gdy języka Windows nie ma na liście – angielski),
 - **Motyw** – systemowy, jasny albo ciemny,
 - **Po wydrukowaniu** – pokaż okno (łączenie plików) albo **zapisz od razu do folderu** (domyślnie `Dokumenty\PDF`),
 - **Otwórz PDF po zapisaniu**,

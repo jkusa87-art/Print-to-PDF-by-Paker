@@ -2,6 +2,7 @@
 // Zamienia zdjęcia, dokumenty Word (DOCX), pliki tekstowe, HTML i PDF w jeden plik PDF.
 // Wszystko liczone na urządzeniu użytkownika (pdf-lib, fontkit, mammoth) – pliki nigdzie nie są wysyłane.
 import { officeToHtml, OFFICE_EXT } from './office.js';
+import { CODES, NAMES, MORE } from './i18n-more.js';
 export const VERSION = '1.1.0';
 // aplikacja na Androida udostępnia most PakerHost (zapis, udostępnianie, druk, wydruki z drukarki)
 const host = window.PakerHost || null;
@@ -13,6 +14,7 @@ const $ = id => document.getElementById(id);
 // ───────────────────────── teksty ─────────────────────────
 const T = {
   pl: {
+    appName: "Drukuj do PDF by Paker", appShort: "Drukuj do PDF",
     tagline: 'drukuje i konwertuje do PDF', dropTitle: 'Upuść tutaj pliki',
     dropText: 'Zdjęcia, dokumenty i pliki PDF – zrobię z nich jeden PDF', pick: 'Wybierz pliki',
     filesTitle: 'Pliki do PDF', addMore: '+ Dodaj pliki', orderHint: 'Strony powstaną w tej kolejności. Strzałkami zmienisz kolejność.',
@@ -37,6 +39,7 @@ const T = {
     encrypted: 'PDF chroniony hasłem – pominięty', combined: 'Polaczone',
   },
   en: {
+    appName: "Print to PDF by Paker", appShort: "Print to PDF",
     tagline: 'prints and converts to PDF', dropTitle: 'Drop files here',
     dropText: 'Photos, documents and PDF files – I will make one PDF out of them', pick: 'Choose files',
     filesTitle: 'Files for the PDF', addMore: '+ Add files', orderHint: 'Pages are created in this order. Use the arrows to reorder.',
@@ -61,16 +64,29 @@ const T = {
     encrypted: 'Password-protected PDF – skipped', combined: 'Combined',
   },
 };
-let lang = (() => { try { return localStorage.getItem('lang'); } catch { return null; } })()
-  || ((navigator.language || '').toLowerCase().startsWith('pl') ? 'pl' : 'en');
-const t = (k, v = {}) => (T[lang][k] || T.pl[k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+CODES.forEach((c, i) => { T[c] = Object.fromEntries(Object.entries(MORE).map(([k, v]) => [k, v[i]])); });
+// Język: wybrany ręcznie, inaczej systemowy, a gdy go nie ma na liście – angielski.
+let lang = (() => {
+  let saved = null; try { saved = localStorage.getItem('lang'); } catch {}
+  if (NAMES[saved]) return saved;
+  for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language || 'en']) {
+    const c = String(tag).toLowerCase().split(/[-_]/)[0];
+    if (NAMES[c]) return c;
+  }
+  return 'en';
+})();
+const t = (k, v = {}) => (T[lang][k] || T.en[k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+for (const sel of [$('langBtn'), $('setLang')]) for (const [code, name] of Object.entries(NAMES)) sel.add(new Option(name, code));
 function applyLang() {
   document.documentElement.lang = lang;
+  document.title = t('appName');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  $('langBtn').textContent = lang === 'pl' ? 'EN' : 'PL';
+  $('langBtn').value = lang;
+  $('setLang').value = lang;
   render();
 }
-$('langBtn').onclick = () => { lang = lang === 'pl' ? 'en' : 'pl'; try { localStorage.setItem('lang', lang); } catch {} applyLang(); };
+function chooseLang(l) { lang = l; try { localStorage.setItem('lang', lang); } catch {} applyLang(); }
+$('langBtn').onchange = e => chooseLang(e.target.value);
 $('ver').textContent = VERSION;
 
 // ───────────────────────── rozpoznanie plików ─────────────────────────
@@ -502,8 +518,7 @@ if (host) {
   $('printerBtn').onclick = () => send({ cmd: 'printSettings' });
   $('settingsBtn').onclick = () => $('settings').showModal();
   $('setClose').onclick = () => $('settings').close();
-  $('setLang').value = lang;
-  $('setLang').onchange = e => { lang = e.target.value; try { localStorage.setItem('lang', lang); } catch {} applyLang(); };
+  $('setLang').onchange = e => chooseLang(e.target.value);
   let theme = 'system'; try { theme = localStorage.getItem('theme') || 'system'; } catch {}
   $('setTheme').value = theme; setTheme(theme);
   $('setTheme').onchange = e => setTheme(e.target.value);

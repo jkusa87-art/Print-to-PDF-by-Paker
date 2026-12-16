@@ -48,11 +48,12 @@ public class PakerPrintService : Android.PrintServices.PrintService
         var open = new Intent(this, typeof(MainActivity));
         open.AddFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop);
         var manager = (NotificationManager)GetSystemService(NotificationService)!;
-        manager.CreateNotificationChannel(new NotificationChannel("prints", "Wydruki", NotificationImportance.High));
+        string lang = Java.Util.Locale.Default.Language ?? "en";
+        manager.CreateNotificationChannel(new NotificationChannel("prints", Pick(Channel, lang), NotificationImportance.High));
         var tap = PendingIntent.GetActivity(this, 0, open, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
         var note = new Notification.Builder(this, "prints")
             .SetSmallIcon(Android.Resource.Drawable.IcMenuSave)
-            .SetContentTitle(Java.Util.Locale.Default.Language == "pl" ? "Wydruk gotowy" : "Printout ready")
+            .SetContentTitle(Pick(Ready, lang))
             .SetContentText(name)
             .SetContentIntent(tap)
             .SetAutoCancel(true)
@@ -90,6 +91,19 @@ public class PakerPrintService : Android.PrintServices.PrintService
         public override void OnStopPrinterStateTracking(PrinterId printerId) { }
         public override void OnDestroy() { }
     }
+
+    // teksty powiadomienia w języku telefonu (14 języków, inaczej angielski)
+    private static string Pick(Dictionary<string, string> d, string lang) => d.TryGetValue(lang, out var s) ? s : d["en"];
+    private static readonly Dictionary<string, string> Channel = new()
+    {
+        ["pl"] = "Wydruki", ["en"] = "Printouts", ["de"] = "Ausdrucke", ["fr"] = "Impressions", ["es"] = "Impresiones", ["it"] = "Stampe", ["pt"] = "Impressões",
+        ["nl"] = "Afdrukken", ["cs"] = "Výtisky", ["sk"] = "Výtlačky", ["uk"] = "Роздруківки", ["ru"] = "Распечатки", ["tr"] = "Çıktılar", ["zh"] = "打印件",
+    };
+    private static readonly Dictionary<string, string> Ready = new()
+    {
+        ["pl"] = "Wydruk gotowy", ["en"] = "Printout ready", ["de"] = "Ausdruck fertig", ["fr"] = "Impression prête", ["es"] = "Impresión lista", ["it"] = "Stampa pronta", ["pt"] = "Impressão pronta",
+        ["nl"] = "Afdruk klaar", ["cs"] = "Výtisk je hotový", ["sk"] = "Výtlačok je hotový", ["uk"] = "Роздруківка готова", ["ru"] = "Распечатка готова", ["tr"] = "Çıktı hazır", ["zh"] = "打印件已就绪",
+    };
 }
 
 /// <summary>Wydruki czekające na zapisanie (katalog programu) – nie giną po zamknięciu aplikacji.</summary>
