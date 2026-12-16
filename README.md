@@ -100,3 +100,7 @@ i pokazuje go w oknie. Bez Ghostscripta i bez dodatkowych sterowników. Łączen
 ## Rodzina Paker
 - [Paker – archiwizator ZIP, RAR, 7z](https://github.com/jkusa87-art/Paker)
 - **Print to PDF by Paker** – drukarka PDF i łączenie plików w jeden PDF
+
+## Standard
+
+Program trzyma się [standardu programów Paker](https://jkusa87-art.github.io/STANDARD.md): instalator, ikona i animacja, 14 języków, motyw, pasek banerowy.
