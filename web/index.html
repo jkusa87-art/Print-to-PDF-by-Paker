@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Print to PDF by Paker – zamień pliki w PDF w przeglądarce</title>
+<meta name="description" content="Darmowy konwerter do PDF w przeglądarce: zdjęcia, dokumenty Word, pliki tekstowe i PDF w jeden plik PDF. Pliki nie opuszczają Twojego urządzenia. Bez reklam, bez instalacji.">
+<meta name="theme-color" content="#2B2D33">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <img src="img/logo.png" data-anim="img/anim.webp" alt="" class="logo" width="56" height="56">
+  <div class="brand">
+    <h1>Print to PDF <span class="by">by Paker</span></h1>
+    <p data-i18n="tagline">drukuje i konwertuje do PDF</p>
+  </div>
+  <div class="top-actions">
+    <button id="langBtn" class="ghost" aria-label="Language">EN</button>
+    <button id="settingsBtn" class="ghost" aria-label="Settings" hidden>⚙</button>
+  </div>
+</header>
+
+<main>
+  <section id="printer" class="printer" hidden>
+    <strong data-i18n="printerTitle"></strong>
+    <p class="muted small" data-i18n="printerText"></p>
+    <button id="printerBtn" class="ghost" data-i18n="printerBtn"></button>
+  </section>
+  <section id="drop" class="drop" tabindex="0">
+    <div class="drop-icon" aria-hidden="true">⇩</div>
+    <h2 data-i18n="dropTitle">Upuść tutaj pliki</h2>
+    <p class="muted" data-i18n="dropText">Zdjęcia, dokumenty i pliki PDF – zrobię z nich jeden PDF</p>
+    <button id="pickBtn" class="primary big" data-i18n="pick">Wybierz pliki</button>
+    <p class="formats">PDF · JPG · PNG · WebP · GIF · BMP · HEIC · SVG · DOCX · XLSX · PPTX · ODT · ODS · ODP · RTF · TXT · HTML · CSV</p>
+    <input id="fileInput" type="file" multiple hidden
+      accept="*/*">
+  </section>
+
+  <section id="work" hidden>
+    <div class="files-head">
+      <h2 data-i18n="filesTitle">Pliki do PDF</h2>
+      <button id="addBtn" class="ghost" data-i18n="addMore">+ Dodaj pliki</button>
+    </div>
+    <p class="muted small" data-i18n="orderHint">Strony powstaną w tej kolejności. Strzałkami zmienisz kolejność.</p>
+    <ol id="list" class="list"></ol>
+
+    <div class="opts">
+      <label><span data-i18n="pageSize">Rozmiar strony</span>
+        <select id="optSize">
+          <option value="a4" data-i18n="sizeA4">A4</option>
+          <option value="letter" data-i18n="sizeLetter">Letter (USA)</option>
+          <option value="fit" data-i18n="sizeFit">Jak zdjęcie (bez marginesów)</option>
+        </select>
+      </label>
+      <label><span data-i18n="orient">Orientacja</span>
+        <select id="optOrient">
+          <option value="auto" data-i18n="orientAuto">Automatycznie</option>
+          <option value="portrait" data-i18n="orientPortrait">Pionowo</option>
+          <option value="landscape" data-i18n="orientLandscape">Poziomo</option>
+        </select>
+      </label>
+      <label><span data-i18n="margins">Marginesy</span>
+        <select id="optMargin">
+          <option value="normal" data-i18n="marginNormal">Normalne</option>
+          <option value="small" data-i18n="marginSmall">Małe</option>
+          <option value="none" data-i18n="marginNone">Brak</option>
+        </select>
+      </label>
+      <label class="name"><span data-i18n="fileName">Nazwa pliku</span>
+        <input id="optName" type="text" spellcheck="false">
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="makeBtn" class="primary big" data-i18n="make">Utwórz PDF</button>
+      <button id="clearBtn" class="ghost" data-i18n="clear">Wyczyść listę</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <div id="result" class="result" hidden>
+      <button id="saveBtn" class="primary" data-i18n="saveAs"></button>
+      <button id="shareBtn" class="ghost" data-i18n="share"></button>
+      <button id="openBtn" class="ghost" data-i18n="openPdf"></button>
+      <button id="printBtn" class="ghost" data-i18n="printPdf"></button>
+    </div>
+  </section>
+
+  <p class="note">🔒 <span data-i18n="privacy">Wszystko dzieje się na Twoim urządzeniu – pliki nie są nigdzie wysyłane. Po pierwszym otwarciu działa też bez internetu.</span></p>
+</main>
+
+<footer>
+  <p><span data-i18n="fullVersion">Pełna wersja – wirtualna drukarka PDF dla każdego programu w Windows:</span>
+    <a href="https://jkusa87-art.github.io/">Print to PDF by Paker</a> ·
+    <a href="https://github.com/jkusa87-art/Print-to-PDF-by-Paker">GitHub</a></p>
+  <p class="muted small"><span data-i18n="free">Darmowy dla wszystkich – także firm, szkół i urzędów.</span>
+    pdf-lib (MIT), fontkit (MIT), mammoth (BSD), DejaVu (Bitstream Vera). Print to PDF Web <span id="ver"></span></p>
+</footer>
+
+<dialog id="settings">
+  <h2 data-i18n="settings"></h2>
+  <label><span data-i18n="language"></span><select id="setLang"><option value="pl">Polski</option><option value="en">English</option></select></label>
+  <label><span data-i18n="theme"></span><select id="setTheme"><option value="system" data-i18n="themeSystem"></option><option value="light" data-i18n="themeLight"></option><option value="dark" data-i18n="themeDark"></option></select></label>
+  <button id="updBtn" class="ghost" data-i18n="checkUpdate"></button>
+  <p id="updMsg" class="muted small"></p>
+  <button id="fbBtn" class="ghost" data-i18n="feedback"></button>
+  <button id="projBtn" class="ghost" data-i18n="project"></button>
+  <p class="muted small">Print to PDF by Paker <span id="setVer"></span></p>
+  <button id="setClose" class="primary" data-i18n="close"></button>
+</dialog>
+<dialog id="fb">
+  <h2 data-i18n="feedback"></h2>
+  <p class="muted small" data-i18n="fbText"></p>
+  <textarea id="fbInput" rows="5"></textarea>
+  <button id="fbMail" class="primary" data-i18n="fbMail"></button>
+  <button id="fbGit" class="ghost" data-i18n="fbGit"></button>
+  <button id="fbClose" class="ghost" data-i18n="close"></button>
+</dialog>
+
+<div id="dropOverlay" class="overlay" hidden><div data-i18n="dropOverlay">Upuść pliki, aby dodać je do PDF</div></div>
+
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/fontkit.umd.min.js"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>

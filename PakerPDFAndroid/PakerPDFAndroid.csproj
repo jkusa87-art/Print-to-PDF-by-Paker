@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Print to PDF by Paker – Android: drukarka systemowa (PrintService) + konwerter do PDF (WebView, ../web) -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PakerPdf.Droid</RootNamespace>
+    <AssemblyName>PakerPrintToPdf</AssemblyName>
+    <ApplicationId>io.github.jkusa87art.printtopdf</ApplicationId>
+    <ApplicationTitle>Print to PDF by Paker</ApplicationTitle>
+    <ApplicationDisplayVersion>0.9.8</ApplicationDisplayVersion>
+    <ApplicationVersion>908</ApplicationVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <TrimMode>partial</TrimMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Xamarin.AndroidX.Core" Version="1.13.1.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <AndroidAsset Include="..\web\**\*" Link="Assets\web\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(PlayStore)' == 'true'">
+    <DefineConstants>$(DefineConstants);PLAY_STORE</DefineConstants>
+    <AndroidPackageFormat>aab</AndroidPackageFormat>
+  </PropertyGroup>
+</Project>
