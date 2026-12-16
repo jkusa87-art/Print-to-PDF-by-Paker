@@ -35,7 +35,7 @@ internal sealed class MainForm : Form
         Font = new Font("Segoe UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(760, 532);
+        ClientSize = new Size(760, 544);
         MinimumSize = new Size(620, 420);
         KeyPreview = true;
         AllowDrop = true;
