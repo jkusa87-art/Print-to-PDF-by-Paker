@@ -56,3 +56,46 @@ jobs:
           files: |
             installer/PakerPDF-Setup-${{ env.VERSION }}.exe
             PrintToPDF-by-Paker-${{ env.VERSION }}-Store.msix
+
+  android:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Znacznik
+        run: |
+          T="${{ github.event.release.tag_name }}"
+          if [ -z "$T" ]; then T="${{ inputs.tag }}"; fi
+          echo "TAG=$T" >> "$GITHUB_ENV"
+          echo "VERSION=${T#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Budowanie APK
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PAKER_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          dotnet workload install android
+          IFS=. read -r MA MI PA <<< "$VERSION"
+          SIGN=""
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/paker.keystore"
+            SIGN="-p:AndroidKeyStore=true -p:AndroidSigningKeyStore=$RUNNER_TEMP/paker.keystore -p:AndroidSigningKeyAlias=paker -p:AndroidSigningKeyPass=env:PAKER_KS_PASS -p:AndroidSigningStorePass=env:PAKER_KS_PASS"
+          else
+            echo "::error::Brak sekretu ANDROID_KEYSTORE_BASE64 – wydanie musi być podpisane kluczem paker"; exit 1
+          fi
+          dotnet publish PakerPDFAndroid/PakerPDFAndroid.csproj -c Release -o apk \
+            -p:ApplicationDisplayVersion="$VERSION" -p:ApplicationVersion="$((MA*10000 + MI*100 + ${PA:-0}))" $SIGN
+          cp apk/*-Signed.apk PrintToPDF-Android.apk
+          rm -f "$RUNNER_TEMP/paker.keystore"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          files: PrintToPDF-Android.apk

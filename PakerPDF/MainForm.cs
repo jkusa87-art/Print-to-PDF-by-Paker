@@ -64,7 +64,7 @@ internal sealed class MainForm : Form
         head.Controls.Add(new Label
         {
             AutoSize = true, ForeColor = Color.Gray, MaximumSize = new Size(640, 0),
-            Text = L.T("drukuje do PDF z każdego programu", "prints to PDF from any program"),
+            Text = L.T("drukuje i konwertuje do PDF", "prints and converts to PDF"),
         }, 1, 1);
         root.Controls.Add(head, 0, 0);
 
@@ -268,6 +268,8 @@ internal sealed class MainForm : Form
                 AddItem(new Item { Path = f, Name = Path.GetFileNameWithoutExtension(f) }, Path.GetExtension(f).TrimStart('.').ToUpperInvariant());
             else if (Printer.IsInstalled() && Printer.TryPrintTo(f))
                 sentToPrinter.Add(Path.GetFileName(f));
+            else if (DocConverter.CanConvert(f))
+                _ = ConvertAsync(f);
             else
                 unsupported.Add(Path.GetFileName(f));
         }
@@ -279,6 +281,24 @@ internal sealed class MainForm : Form
                 L.T("Tych plików nie da się dodać, bo żaden program na tym komputerze nie potrafi ich wydrukować:\n\n",
                     "These files can't be added because no program on this computer can print them:\n\n") + string.Join("\n", unsupported.Take(15)),
                 Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    /// <summary>Brak programu do tego formatu – konwersja własna (w tle).</summary>
+    private async Task ConvertAsync(string file)
+    {
+        string name = Path.GetFileName(file);
+        _status.Text = L.T($"Konwertuję: {name}…", $"Converting: {name}…");
+        try
+        {
+            string pdf = await Task.Run(() => DocConverter.ToPdf(file));
+            AddItem(new Item { Path = pdf, Name = Path.GetFileNameWithoutExtension(file), Temp = true },
+                    Path.GetExtension(file).TrimStart('.').ToUpperInvariant());
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, L.T($"Nie udało się przekonwertować pliku {name}:\n\n", $"Could not convert {name}:\n\n") + ex.Message,
+                Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void AddItem(Item it, string source)
@@ -411,7 +431,7 @@ internal sealed class MainForm : Form
             Multiselect = true,
             Title = L.T("Dodaj pliki", "Add files"),
             Filter = L.T("PDF i obrazy", "PDF and pictures") + "|*.pdf;*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff|"
-                   + L.T("Wszystkie pliki (dokumenty zostaną wydrukowane do PDF)", "All files (documents will be printed to PDF)") + "|*.*",
+                   + L.T("Wszystkie pliki (dokumenty zostaną przekonwertowane do PDF)", "All files (documents will be converted to PDF)") + "|*.*",
         };
         if (d.ShowDialog(this) == DialogResult.OK) AddFiles(d.FileNames);
     }
