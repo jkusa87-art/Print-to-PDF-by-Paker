@@ -14,7 +14,7 @@ Print to PDF by Paker **nie zbiera, nie wysyła i nie udostępnia żadnych danyc
 # Privacy policy – Print to PDF by Paker
 
 Print to PDF by Paker **does not collect, send or share any data**. Printed and merged documents are processed and
-saved only on your device. There are no ads, no analytics, no tracking and no account. Settings are stored locally
+saved only on your device. There are no analytics and no account. The app may show a banner promoting other Paker apps. Settings are stored locally
 only. Administrator rights (UAC prompt) are used only to add or remove the virtual printer in Windows. The only
 network connection is a once-a-day check on GitHub for a new version (not in the Microsoft Store version, which is
 updated by the store).
