@@ -12,7 +12,9 @@ Darmowy dla wszystkich – także dla firm, szkół i urzędów. Bez reklam, bez
 
 ## ⬇️ Pobierz
 
-**[Pobierz najnowszą wersję (instalator Windows 10/11, 64-bit)](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest)** – plik `PakerPDF-Setup-….exe`.
+📱 **Android 8+:** [PrintToPDF-Android.apk](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest/download/PrintToPDF-Android.apk) – drukarka w oknie „Drukuj” każdej aplikacji i konwerter plików (zdjęcia, PDF, DOCX, XLSX, PPTX, ODT, ODS, ODP, RTF, TXT, HTML) do jednego PDF.
+
+💻 **Windows:** **[Pobierz najnowszą wersję (instalator Windows 10/11, 64-bit)](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest)** – plik `PakerPDF-Setup-….exe`.
 
 ![Jak to działa](docs/jak-to-dziala.png)
 
