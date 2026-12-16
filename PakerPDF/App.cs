@@ -5,20 +5,40 @@ using Microsoft.Win32;
 
 namespace PakerPdf;
 
-/// <summary>Teksty: po polsku, gdy Windows jest po polsku, w innym przypadku po angielsku.</summary>
+/// <summary>Teksty w 14 językach: wybrany w ustawieniach, inaczej jak Windows, a gdy go nie ma – po angielsku.</summary>
 internal static class L
 {
-    /// <summary>Język z ustawień: "" = jak Windows, "pl", "en".</summary>
-    public static bool Pl { get; private set; } = Detect();
+    public static readonly string[] Codes = { "pl", "en", "de", "fr", "es", "it", "pt", "nl", "cs", "sk", "uk", "ru", "tr", "zh" };
+    public static readonly Dictionary<string, string> Names = new()
+    {
+        ["pl"] = "Polski", ["en"] = "English", ["de"] = "Deutsch", ["fr"] = "Français", ["es"] = "Español", ["it"] = "Italiano", ["pt"] = "Português",
+        ["nl"] = "Nederlands", ["cs"] = "Čeština", ["sk"] = "Slovenčina", ["uk"] = "Українська", ["ru"] = "Русский", ["tr"] = "Türkçe", ["zh"] = "中文",
+    };
 
-    private static bool Detect()
+    /// <summary>Kod języka interfejsu (pl, en, de…). Ustawienie "Language": "" = jak Windows.</summary>
+    public static string Lang { get; private set; } = Detect();
+    public static bool Pl => Lang == "pl";
+    public static string AppName => Teksty.AppNames.TryGetValue(Lang, out var n) ? n : Teksty.AppNames["en"];
+
+    private static string Detect()
     {
         string l = Settings.Get("Language", "");
-        return l == "" ? System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl" : l == "pl";
+        if (Array.IndexOf(Codes, l) >= 0) return l;
+        string sys = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return Array.IndexOf(Codes, sys) >= 0 ? sys : "en";
     }
 
-    public static void Reload() => Pl = Detect();
-    public static string T(string pl, string en) => Pl ? pl : en;
+    public static void Reload() => Lang = Detect();
+
+    public static string T(string pl, string en)
+    {
+        if (Lang == "pl") return pl;
+        if (Lang == "en") return en;
+        int i = Array.IndexOf(Teksty.Codes, Lang);
+        return i >= 0 && Teksty.More.TryGetValue(pl, out var t) ? t[i] : en;
+    }
+
+    public static string F(string pl, string en, params object[] a) => string.Format(T(pl, en), a);
 }
 
 /// <summary>Ustawienia użytkownika (rejestr HKCU\Software\Paker\PrintToPDF).</summary>

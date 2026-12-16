@@ -20,7 +20,7 @@ using Path = System.IO.Path;
 
 namespace PakerPdf.Droid;
 
-[Activity(Name = "io.github.jkusa87art.printtopdf.MainActivity", Label = "Print to PDF by Paker", MainLauncher = true, Exported = true,
+[Activity(Name = "io.github.jkusa87art.printtopdf.MainActivity", Label = "@string/app_name", MainLauncher = true, Exported = true,
     LaunchMode = LaunchMode.SingleTask, Theme = "@style/AppTheme",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout |
                            ConfigChanges.SmallestScreenSize | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden |

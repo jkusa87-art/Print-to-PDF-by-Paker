@@ -24,7 +24,7 @@ Free for everyone, including companies, schools and public offices. No sign-up. 
 - 🖱️ Right-click PDF files and pictures in Explorer: **“Combine into PDF (Paker)”**.
 - 📄 Other documents (.docx, .xlsx, .txt…) added to the list are printed to PDF through the program that opens them.
 - ⚡ Optional **automatic saving** of every printout to a chosen folder, no window.
-- 🌗 **Light, dark** or system theme; **Polish** or **English** interface.
+- 🌗 **Light, dark** or system theme; 14 interface languages (system language, English when it is not available; switchable in Settings).
 
 ## How to use
 1. Install, accept the administrator prompt (needed only to add the printer). If Windows SmartScreen appears, click
