@@ -58,6 +58,9 @@ public class MainActivity : Activity
         _web = new WebView(this);
         var s = _web.Settings;
         s.JavaScriptEnabled = true;
+#if PLAY_STORE
+        s.UserAgentString += " PakerPlay"; // baner pokazuje tylko programy ze Sklepu
+#endif
         s.DomStorageEnabled = true;
         s.AllowFileAccess = false;
         s.AllowContentAccess = false;
