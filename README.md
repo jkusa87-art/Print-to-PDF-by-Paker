@@ -81,8 +81,8 @@ Ustawienia Windows → Aplikacje → **Print to PDF by Paker** → Odinstaluj. D
 w Windows funkcji „Microsoft Print to PDF” – musi być włączona w *Funkcjach systemu Windows*.
 Szczegóły instalacji: `C:\ProgramData\Paker\PrintToPDF\install.log`.
 
-**Czy coś jest wysyłane do internetu?** Nie. Wydruki i pliki nigdy nie opuszczają komputera. Jedyne połączenie to
-sprawdzenie raz dziennie, czy na GitHubie jest nowa wersja (można je wyłączyć w ustawieniach).
+**Czy coś jest wysyłane do internetu?** Nie. Wydruki i pliki nigdy nie opuszczają komputera. Program łączy się tylko po baner z innymi programami Paker (bez wysyłania danych) oraz po to, by
+sprawdzić raz dziennie, czy na GitHubie jest nowa wersja (można je wyłączyć w ustawieniach).
 
 ## 💬 Opinie i sugestie
 Masz pomysł, uwagę albo coś nie działa? **[Napisz opinię albo zgłoś błąd](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/issues/new/choose)** –
