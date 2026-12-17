@@ -15,7 +15,7 @@
     <h1><span data-i18n="appShort">Print to PDF</span> <span class="by">by Paker</span></h1>
     <p data-i18n="tagline">drukuje i konwertuje do PDF</p>
   </div>
-  <div class="top-actions">
+  <div class="top-actions" data-theme-slot>
     <select id="langBtn" class="ghost" aria-label="Language"></select>
     <button id="settingsBtn" class="ghost" aria-label="Settings" hidden>⚙</button>
   </div>
@@ -120,6 +120,7 @@
 
 <script src="lib/pdf-lib.min.js"></script>
 <script src="lib/fontkit.umd.min.js"></script>
+<script src="paker-theme.js"></script>
 <script src="app.js" type="module"></script>
 <script src="paker-ads.js" data-app="print-to-pdf" defer></script>
 </body>
