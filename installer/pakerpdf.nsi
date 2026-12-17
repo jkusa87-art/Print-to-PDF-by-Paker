@@ -5,7 +5,7 @@ ManifestDPIAware true
 !define APPNAME "Print to PDF by Paker"
 !define EXE "PakerPDF.exe"
 !ifndef VERSION
-  !define VERSION "0.10.2"
+  !define VERSION "0.10.3"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "..\publish"
