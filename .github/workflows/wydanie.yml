@@ -67,12 +67,17 @@ jobs:
           $mk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
           & $mk.FullName pack /d $layout /p "PrintToPDF-by-Paker-${{ env.VERSION }}-Store.msix" /o
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Stage complete Windows assets
+        run: |
+          New-Item -ItemType Directory -Force release-windows | Out-Null
+          Copy-Item "installer/PakerPDF-Setup-$env:VERSION.exe" release-windows/
+          Copy-Item "PrintToPDF-by-Paker-$env:VERSION-Store.msix" release-windows/
+          if ((Get-ChildItem release-windows -File).Count -ne 2) { throw 'Incomplete Windows artifacts' }
+          Get-ChildItem release-windows -File | ForEach-Object { if ($_.Length -le 0) { throw 'Empty Windows artifact' } }
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: |
-            installer/PakerPDF-Setup-${{ env.VERSION }}.exe
-            PrintToPDF-by-Paker-${{ env.VERSION }}-Store.msix
+          path: release-windows/
           if-no-files-found: error
 
   android:
