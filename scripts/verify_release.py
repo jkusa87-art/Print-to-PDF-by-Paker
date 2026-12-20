@@ -7,7 +7,7 @@ from pathlib import Path
 
 PACKAGE = "io.github.jkusa87art.printtopdf"
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d?)\.(0|[1-9]\d?)")
-CERT = re.compile(r"^.*Signer #\d+ certificate SHA-256 digest:\s*([0-9a-f]{64})\s*$", re.I | re.M)
+CERT = re.compile(r"^\s*(Signer (?:#\d+|\(minSdkVersion=\d+,\s*maxSdkVersion=\d+\))|V[1-9]\d*\.\d+ Signer:)\s+certificate SHA-256 digest:\s*([0-9a-fA-F:]+)\s*$", re.MULTILINE)
 
 
 def version_code(version):
@@ -38,10 +38,15 @@ def metadata(badging):
 
 
 def certs(output):
-    result = {x.lower() for x in CERT.findall(output)}
-    if not result:
-        raise ValueError("No verified signing certificate")
-    return result
+    result = []
+    for label, digest in CERT.findall(output):
+        digest = digest.replace(":", "").lower()
+        if len(digest) != 64:
+            raise ValueError("Malformed SHA-256 digest")
+        result.append((re.sub(r"\s+", "", label), digest))
+    if not result or len({label for label, _ in result}) != len(result):
+        raise ValueError("Missing or ambiguous verified signer certificates")
+    return sorted(result)
 
 
 def compare(version, previous, current, previous_certs, current_certs):
