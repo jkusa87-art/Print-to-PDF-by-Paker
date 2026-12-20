@@ -4,13 +4,13 @@ from scripts.verify_release import PACKAGE, compare, version_code, certs
 def apk(version, code, package=PACKAGE):
     return f"package: name='{package}' versionCode='{code}' versionName='{version}'"
 
-def signer(char, prefix=""):
-    return f"{prefix}Signer #1 certificate SHA-256 digest: {char * 64}"
+def signer(char, label="Signer #1"):
+    return f"{label} certificate SHA-256 digest: {char * 64}"
 
 class ReleaseTests(unittest.TestCase):
     def test_strict_version_and_same_certificate(self):
         compare("0.10.5", apk("0.10.4", 1004), apk("0.10.5", 1005),
-                signer("a"), signer("a", "V3.0 "))
+                signer("a", "V3.0 Signer:"), signer("a", "V3.0 Signer:"))
     def test_reject_wrong_metadata(self):
         for candidate in (apk("0.10.5", 1004), apk("0.10.4", 1005),
                           apk("0.10.5", 1005, "invalid.package")):
@@ -29,7 +29,13 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 version_code(version)
     def test_multiple_signers(self):
-        self.assertEqual(certs(signer("a") + "\n" + signer("b").replace("#1", "#2")), {"a"*64, "b"*64})
+        self.assertEqual(certs(signer("a") + "\n" + signer("b", "Signer #2")), [("Signer#1", "a"*64), ("Signer#2", "b"*64)])
+    def test_signing_scope_and_noncertificate_digests(self):
+        with self.assertRaises(ValueError):
+            compare("0.10.5", apk("0.10.4", 1004), apk("0.10.5", 1005), signer("a"), signer("a", "V3.0 Signer:"))
+        with self.assertRaises(ValueError):
+            certs("V3.0 Signer: public key SHA-256 digest: " + "a"*64)
+        self.assertEqual(certs(signer("a", "Signer (minSdkVersion=28, maxSdkVersion=32)")), [("Signer(minSdkVersion=28,maxSdkVersion=32)", "a"*64)])
 
 if __name__ == "__main__":
     unittest.main()
