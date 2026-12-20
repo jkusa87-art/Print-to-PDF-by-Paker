@@ -1,36 +1,51 @@
-# Po opublikowaniu wydania (Releases → Draft a new release, znacznik v*, np. v0.9.1)
-# buduje instalator i dołącza go do tego wydania.
+# Build and verify all platforms before the new tag becomes public.
 name: Wydanie
-
 on:
-  release:
-    types: [published]
+  pull_request:
   push:
-    branches: ['wydaj-*']
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Znacznik istniejącego wydania (np. v0.9.1)'
-        required: true
-
+    branches: ['wydaj-v*']
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: print-to-pdf-release-${{ github.event_name == 'push' && 'publish' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      previous: ${{ steps.version.outputs.previous }}
     steps:
-      - name: Znacznik
-        shell: bash
-        run: |
-          T="${{ github.event.release.tag_name }}"
-          if [ -z "$T" ]; then T="${{ inputs.tag }}"; fi
-          if [ -z "$T" ]; then T="${GITHUB_REF_NAME#wydaj-}"; fi
-          echo "TAG=$T" >> "$GITHUB_ENV"
-          echo "VERSION=${T#v}" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'push' && github.sha || env.TAG }}
+      - name: Test release guard
+        run: python3 -m unittest discover -s tests -p test_release.py
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("PakerPDF/PakerPDF.csproj").findtext(".//Version"))')
+          python3 scripts/verify_release.py projects "$VERSION"
+          TAG="v$VERSION"
+          previous=$(gh release view --json tagName --jq .tagName)
+          [[ "$previous" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$GITHUB_REF_NAME" == "wydaj-$TAG" ]]
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -52,28 +67,27 @@ jobs:
           $mk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
           & $mk.FullName pack /d $layout /p "PrintToPDF-by-Paker-${{ env.VERSION }}-Store.msix" /o
           if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: Wydanie na GitHubie
-        uses: softprops/action-gh-release@v2
+      - name: Stage complete Windows assets
+        run: |
+          New-Item -ItemType Directory -Force release-windows | Out-Null
+          Copy-Item "installer/PakerPDF-Setup-$env:VERSION.exe" release-windows/
+          Copy-Item "PrintToPDF-by-Paker-$env:VERSION-Store.msix" release-windows/
+          if ((Get-ChildItem release-windows -File).Count -ne 2) { throw 'Incomplete Windows artifacts' }
+          Get-ChildItem release-windows -File | ForEach-Object { if ($_.Length -le 0) { throw 'Empty Windows artifact' } }
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.TAG }}
-          files: |
-            installer/PakerPDF-Setup-${{ env.VERSION }}.exe
-            PrintToPDF-by-Paker-${{ env.VERSION }}-Store.msix
+          name: windows
+          path: release-windows/
+          if-no-files-found: error
 
   android:
-    needs: windows
+    needs: version
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - name: Znacznik
-        run: |
-          T="${{ github.event.release.tag_name }}"
-          if [ -z "$T" ]; then T="${{ inputs.tag }}"; fi
-          if [ -z "$T" ]; then T="${GITHUB_REF_NAME#wydaj-}"; fi
-          echo "TAG=$T" >> "$GITHUB_ENV"
-          echo "VERSION=${T#v}" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'push' && github.sha || env.TAG }}
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
@@ -81,25 +95,83 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Budowanie APK
+      - name: Build signed APK
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           PAKER_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          set -euo pipefail
+          test -n "$KS" && test -n "$PAKER_KS_PASS"
+          umask 077
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/paker.keystore"
+          trap 'rm -f "$RUNNER_TEMP/paker.keystore"' EXIT
           dotnet workload install android
-          IFS=. read -r MA MI PA <<< "$VERSION"
-          SIGN=""
-          if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/paker.keystore"
-            SIGN="-p:AndroidKeyStore=true -p:AndroidSigningKeyStore=$RUNNER_TEMP/paker.keystore -p:AndroidSigningKeyAlias=paker -p:AndroidSigningKeyPass=env:PAKER_KS_PASS -p:AndroidSigningStorePass=env:PAKER_KS_PASS"
-          else
-            echo "::error::Brak sekretu ANDROID_KEYSTORE_BASE64 – wydanie musi być podpisane kluczem paker"; exit 1
-          fi
+          code=$(python3 -c 'from scripts.verify_release import version_code; import os; print(version_code(os.environ["VERSION"]))')
           dotnet publish PakerPDFAndroid/PakerPDFAndroid.csproj -c Release -o apk \
-            -p:ApplicationDisplayVersion="$VERSION" -p:ApplicationVersion="$((MA*10000 + MI*100 + ${PA:-0}))" $SIGN
+            -p:ApplicationDisplayVersion="$VERSION" -p:ApplicationVersion="$code" \
+            -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/paker.keystore" \
+            -p:AndroidSigningKeyAlias=paker -p:AndroidSigningKeyPass=env:PAKER_KS_PASS -p:AndroidSigningStorePass=env:PAKER_KS_PASS
           cp apk/*-Signed.apk PrintToPDF-Android.apk
-          rm -f "$RUNNER_TEMP/paker.keystore"
-      - uses: softprops/action-gh-release@v2
+      - name: Verify APK compatibility with the last stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ needs.version.outputs.previous }}
+        run: |
+          set -euo pipefail
+          gh release download "$PREVIOUS" --pattern PrintToPDF-Android.apk --dir previous
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          test -x "$aapt" && test -x "$apksigner"
+          python3 scripts/verify_release.py apk "$VERSION" "$aapt" "$apksigner" previous/PrintToPDF-Android.apk PrintToPDF-Android.apk
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.TAG }}
-          files: PrintToPDF-Android.apk
+          name: android
+          path: PrintToPDF-Android.apk
+          if-no-files-found: error
+
+  publish:
+    needs: [version, windows, android]
+    if: github.event_name == 'push' && startsWith(github.ref_name, 'wydaj-v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION: ${{ needs.version.outputs.version }}
+      PREVIOUS: ${{ needs.version.outputs.previous }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: dist
+      - name: Publish only a complete verified release
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          [[ "$(gh release view --json tagName --jq .tagName)" == "$PREVIOUS" ]]
+          [[ "$GITHUB_REF_NAME" == "wydaj-$TAG" ]]
+          if git ls-remote --exit-code origin "refs/tags/$TAG"; then
+            echo "Tag already exists"; exit 1
+          else
+            test "$?" -eq 2
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists"; exit 1
+          fi
+          files=("PakerPDF-Setup-$VERSION.exe" "PrintToPDF-by-Paker-$VERSION-Store.msix" "PrintToPDF-Android.apk")
+          for f in "${files[@]}"; do test -s "dist/$f"; done
+          (cd dist && sha256sum "${files[@]}" > SHA256SUMS.txt)
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Print to PDF by Paker $VERSION" --notes-file release-notes/"$TAG".md dist/*
+          gh release download "$TAG" --dir verified
+          for f in "${files[@]}" SHA256SUMS.txt; do cmp "dist/$f" "verified/$f"; done
+          (cd verified && sha256sum --check SHA256SUMS.txt)
+          [[ "$(gh release view --json tagName --jq .tagName)" == "$PREVIOUS" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          gh release edit "$TAG" --draft=false --latest
+          gh release view "$TAG" --json isDraft,tagName,url
