@@ -84,3 +84,8 @@ dialog label { display: flex; justify-content: space-between; align-items: cente
 dialog select, dialog textarea { padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; }
 body.app footer { display: none; }
 body.app .brand h1 .by { display: block; }
+
+/* PakerSoft: kontrast i czytelność sterowania */
+:root { --accent-ink:#110b04; }
+a, .drop-icon { color:#9a3412; }
+@media (prefers-color-scheme:dark) { a, .drop-icon { color:#fdba74; } }
