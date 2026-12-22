@@ -89,3 +89,12 @@ body.app .brand h1 .by { display: block; }
 :root { --accent-ink:#110b04; }
 a, .drop-icon { color:#9a3412; }
 @media (prefers-color-scheme:dark) { a, .drop-icon { color:#fdba74; } }
+
+/* telefon: ikony języka, trybu i ustawień obok nazwy programu, bez pustego pasa nad nagłówkiem */
+@media (max-width: 560px) {
+  html.paker-bar:root body { padding-top: 0 !important; }
+  html.paker-bar body > header.top { padding-right: calc(var(--paker-bar-w, 124px) + 22px) !important; gap: 10px; min-height: 64px; box-sizing: border-box; }
+  .top .logo { width: 44px; height: 44px; flex: none; }
+  .top .brand h1 { font-size: 18px; line-height: 1.2; } .top .brand p { font-size: 13px; line-height: 1.25; }
+  .top-actions { display: none; }
+}

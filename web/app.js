@@ -509,14 +509,15 @@ window.PakerPdf = {
 };
 if (host) {
   document.body.classList.add('app');
-  for (const id of ['printer', 'settingsBtn']) $(id).hidden = false;
+  $('printer').hidden = false;
   $('langBtn').hidden = true;
   $('saveBtn').onclick = () => output('save');
   $('shareBtn').onclick = () => output('share');
   $('openBtn').onclick = () => output('open');
   $('printBtn').onclick = () => output('print');
   $('printerBtn').onclick = () => send({ cmd: 'printSettings' });
-  $('settingsBtn').onclick = () => $('settings').showModal();
+  // jedna zębatka: standardowa ikona u góry otwiera pełne ustawienia programu
+  document.addEventListener('click', e => { if (!e.target.closest('#paker-settings')) return; e.stopImmediatePropagation(); $('settings').showModal(); }, true);
   $('setClose').onclick = () => $('settings').close();
   $('setLang').onchange = e => chooseLang(e.target.value);
   let theme = 'system'; try { theme = localStorage.getItem('theme') || 'system'; } catch {}
