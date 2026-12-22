@@ -29,13 +29,15 @@ internal static class Theme
     }
 
     // ── kolory ──
-    public static Color Bg => IsDark ? Color.FromArgb(32, 32, 32) : SystemColors.Control;
-    public static Color Surface => IsDark ? Color.FromArgb(43, 43, 46) : SystemColors.Window;
-    public static Color Text => IsDark ? Color.FromArgb(240, 240, 240) : SystemColors.ControlText;
-    public static Color SubText => IsDark ? Color.FromArgb(165, 165, 165) : Color.Gray;
-    public static Color Border => IsDark ? Color.FromArgb(70, 70, 73) : SystemColors.ControlDark;
-    public static Color Button => IsDark ? Color.FromArgb(55, 55, 58) : SystemColors.Control;
-    public static Color Hover => IsDark ? Color.FromArgb(62, 62, 66) : SystemColors.ControlLight;
+    public static Color Bg => IsDark ? Color.FromArgb(13, 21, 38) : Color.FromArgb(243, 245, 249);
+    public static Color Surface => IsDark ? Color.FromArgb(24, 38, 63) : Color.White;
+    public static Color Text => IsDark ? Color.FromArgb(232, 238, 248) : Color.FromArgb(20, 33, 58);
+    public static Color SubText => IsDark ? Color.FromArgb(159, 176, 200) : Color.FromArgb(93, 107, 130);
+    public static Color Border => IsDark ? Color.FromArgb(42, 58, 87) : Color.FromArgb(210, 217, 229);
+    public static Color Button => Surface;
+    public static Color Hover => IsDark ? Color.FromArgb(31, 48, 80) : Color.FromArgb(238, 242, 248);
+    public static Color Choice => IsDark ? Color.FromArgb(28, 47, 80) : Color.FromArgb(227, 240, 255);
+    public static readonly Color Blue = Color.FromArgb(59, 158, 255);
 
     // ── Win32: ciemny pasek tytułu + ciemny tryb kontrolek ──
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
@@ -91,6 +93,8 @@ internal static class Theme
                 tb.BackColor = Surface; tb.ForeColor = Text;
                 tb.BorderStyle = BorderStyle.FixedSingle;
                 break;
+            case PakerButton pb: pb.ForeColor = Text; pb.BackColor = Bg; break; // rysuje się sam
+            case PakerRoundButton rb0: rb0.BackColor = Bg; break;
             case Button bt:
                 bt.ForeColor = Text;
                 bt.BackColor = Button;

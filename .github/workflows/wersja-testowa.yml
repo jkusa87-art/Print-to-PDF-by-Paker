@@ -27,6 +27,13 @@ jobs:
           echo "VERSION=$V" >> "$GITHUB_ENV"
       - name: Budowanie programu
         run: dotnet publish PakerPDF/PakerPDF.csproj -c Release -o publish -p:PublishReadyToRun=true -p:Version=${{ env.VERSION }}
+      - name: Zrzuty okien
+        run: ./tests/zrzuty.ps1 -Exe (Resolve-Path publish\PakerPDF.exe) -Out zrzuty
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zrzuty
+          path: zrzuty
       - name: Instalator (NSIS)
         run: |
           if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }

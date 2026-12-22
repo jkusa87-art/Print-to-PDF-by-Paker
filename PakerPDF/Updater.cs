@@ -184,7 +184,7 @@ internal sealed class UpdateForm : Form
 {
     private readonly ReleaseInfo _info;
     private readonly ProgressBar _bar;
-    private readonly Button _update, _later, _skip;
+    private readonly PakerButton _update, _later, _skip;
     private readonly Label _status;
     private CancellationTokenSource? _cts;
 
@@ -226,9 +226,9 @@ internal sealed class UpdateForm : Form
         if (!canInstall) _status.Text = L.T("To wydanie nie zawiera jeszcze instalatora – spróbuj za kilka minut albo pobierz je ze strony.",
                                             "This release has no installer yet – try again in a few minutes or download it from the page.");
 
-        _update = new Button { Text = canInstall ? L.T("Zaktualizuj teraz", "Update now") : L.T("Otwórz stronę pobierania", "Open download page"), Location = new Point(16, 334), Size = new Size(170, 32) };
-        _skip = new Button { Text = L.T("Pomiń tę wersję", "Skip this version"), Location = new Point(194, 334), Size = new Size(112, 32), Visible = !manual };
-        _later = new Button { Text = L.T("Później", "Later"), Location = new Point(412, 334), Size = new Size(92, 32), DialogResult = DialogResult.Cancel };
+        _update = new PakerButton { Text = canInstall ? L.T("Zaktualizuj teraz", "Update now") : L.T("Otwórz stronę pobierania", "Open download page"), Location = new Point(16, 334), Size = new Size(170, 32) };
+        _skip = new PakerButton { Text = L.T("Pomiń tę wersję", "Skip this version"), Location = new Point(194, 334), Size = new Size(112, 32), Visible = !manual };
+        _later = new PakerButton { Text = L.T("Później", "Later"), Location = new Point(412, 334), Size = new Size(92, 32), DialogResult = DialogResult.Cancel };
         _skip.Click += (_, _) => { Updater.Skip(_info); Close(); };
         _update.Click += async (_, _) =>
         {

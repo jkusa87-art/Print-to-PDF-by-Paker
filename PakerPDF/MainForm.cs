@@ -22,9 +22,9 @@ internal sealed class MainForm : Form
     private readonly Label _empty = new();
     private readonly TextBox _name = new();
     private readonly CheckBox _open = new();
-    private readonly Button _save = new(), _saveEach = new(), _add = new(), _up = new(), _down = new(), _remove = new(), _clear = new(), _preview = new();
+    private readonly PakerButton _save = new() { Primary = true }, _saveEach = new(), _add = new(), _up = new(), _down = new(), _remove = new(), _clear = new(), _preview = new();
     private readonly Label _status = new();
-    private readonly Button _settings = new();
+    private readonly PakerRoundButton _settings = new(36);
     private readonly Panel _printerBar = new();
     private bool _nameEdited;
 
@@ -50,9 +50,10 @@ internal sealed class MainForm : Form
         PakerAds.Attach(this, "print-to-pdf"); // baner z innymi programami Paker
 
         // ── nagłówek ──
-        var head = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 2, Margin = new Padding(0, 0, 0, 8) };
+        var head = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 3, Margin = new Padding(0, 0, 0, 10) };
         head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         head.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         var logo = new PictureBox { Image = App.Logo(128), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(56, 56), Margin = new Padding(0, 0, 10, 0) };
         // animacja (drukarka drukuje) tylko po najechaniu kursorem na ikonę
         var logoStill = logo.Image; Image? logoAnim = null;
@@ -66,6 +67,11 @@ internal sealed class MainForm : Form
             AutoSize = true, ForeColor = Color.Gray, MaximumSize = new Size(640, 0),
             Text = L.T("drukuje i konwertuje do PDF", "prints and converts to PDF"),
         }, 1, 1);
+        // standard Paker: jedna ikona ustawień w prawym górnym rogu, w jednym poziomie z nazwą
+        _settings.Margin = new Padding(8, 4, 0, 0); _settings.Anchor = AnchorStyles.Top | AnchorStyles.Right; _settings.AccessibleName = L.T("Ustawienia", "Settings"); _settings.AccessibleRole = AccessibleRole.PushButton;
+        new ToolTip().SetToolTip(_settings, L.T("Ustawienia", "Settings"));
+        _settings.Click += (_, _) => App.OpenSettings();
+        head.Controls.Add(_settings, 2, 0); head.SetRowSpan(_settings, 2);
         root.Controls.Add(head, 0, 0);
 
         // ── pasek „drukarka nie jest zainstalowana” ──
@@ -74,7 +80,7 @@ internal sealed class MainForm : Form
         var pbFlow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false };
         pbFlow.Controls.Add(new Label { AutoSize = true, ForeColor = Color.FromArgb(125, 60, 10), Margin = new Padding(0, 6, 10, 0),
             Text = L.T("Drukarka „Print to PDF by Paker” nie jest zainstalowana.", "The “Print to PDF by Paker” printer is not installed.") });
-        var installBtn = new Button { Text = L.T("Zainstaluj drukarkę", "Install printer"), AutoSize = true };
+        var installBtn = new PakerButton { Text = L.T("Zainstaluj drukarkę", "Install printer"), AutoSize = true };
         installBtn.Click += (_, _) => { App.InstallPrinterElevated(this); RefreshPrinterBar(); };
         pbFlow.Controls.Add(installBtn);
         _printerBar.Controls.Add(pbFlow);
@@ -86,13 +92,14 @@ internal sealed class MainForm : Form
         mid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         mid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-        var listHost = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 8, 0), BackColor = SystemColors.Window };
+        var listHost = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 8, 0), BackColor = Theme.Surface };
         _list.Dock = DockStyle.Fill;
         _list.View = View.Details;
         _list.FullRowSelect = true;
         _list.HideSelection = false;
         _list.AllowDrop = true;
         _list.HeaderStyle = ColumnHeaderStyle.Nonclickable;
+        _list.BorderStyle = BorderStyle.FixedSingle;
         _list.Columns.Add("#", 36, HorizontalAlignment.Right);
         _list.Columns.Add(L.T("Dokument", "Document"), 360);
         _list.Columns.Add(L.T("Strony", "Pages"), 60, HorizontalAlignment.Right);
@@ -109,7 +116,7 @@ internal sealed class MainForm : Form
         _empty.TextAlign = ContentAlignment.MiddleCenter;
         _empty.ForeColor = Color.Gray;
         _empty.AllowDrop = true;
-        _empty.BackColor = SystemColors.Window;
+        _empty.BackColor = Theme.Surface;
         _empty.Text = L.T("Wydrukuj dokument na drukarce „Print to PDF by Paker”\nalbo przeciągnij tutaj pliki PDF, zdjęcia lub dokumenty.",
                           "Print a document to the “Print to PDF by Paker” printer\nor drag PDF files, pictures or documents here.");
         _empty.DragEnter += OnDragOver;
@@ -166,11 +173,6 @@ internal sealed class MainForm : Form
         foot.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         _status.AutoSize = true; _status.ForeColor = Color.Gray; _status.Anchor = AnchorStyles.Left; _status.Margin = new Padding(0);
         foot.Controls.Add(_status, 0, 0);
-        _settings.Text = "⚙  " + L.T("Ustawienia", "Settings");
-        _settings.AutoSize = true;
-        _settings.Margin = new Padding(8, 0, 0, 0);
-        _settings.Click += (_, _) => App.OpenSettings();
-        foot.Controls.Add(_settings, 1, 0);
         root.Controls.Add(foot, 0, 4);
 
         AcceptButton = _save;
@@ -208,11 +210,7 @@ internal sealed class MainForm : Form
 
     private void StyleAccent()
     {
-        _save.BackColor = Accent;
-        _save.ForeColor = Color.White;
-        _save.FlatStyle = FlatStyle.Flat;
-        _save.FlatAppearance.BorderColor = Color.FromArgb(168, 64, 10);
-        _save.UseVisualStyleBackColor = false;
+        _settings.Picture = PakerFlags.GearIcon(72, Theme.Text); _settings.Invalidate();
         _printerBar.BackColor = Theme.IsDark ? Color.FromArgb(76, 46, 28) : Color.FromArgb(255, 241, 229);
         foreach (Control c in _printerBar.Controls[0].Controls) if (c is Label l) l.ForeColor = Theme.IsDark ? Color.FromArgb(255, 218, 185) : Color.FromArgb(125, 60, 10);
         _empty.BackColor = Theme.Surface;
@@ -224,8 +222,8 @@ internal sealed class MainForm : Form
     {
         b.Text = text;
         b.Width = 150;
-        b.Height = 30;
-        b.Margin = new Padding(0, 0, 0, 4);
+        b.Height = 34;
+        b.Margin = new Padding(0, 0, 0, 6);
         b.Click += click;
     }
 
