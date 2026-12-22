@@ -516,8 +516,8 @@ if (host) {
   $('openBtn').onclick = () => output('open');
   $('printBtn').onclick = () => output('print');
   $('printerBtn').onclick = () => send({ cmd: 'printSettings' });
-  // jedna zębatka: standardowa ikona u góry otwiera pełne ustawienia programu
-  document.addEventListener('click', e => { if (!e.target.closest('#paker-settings')) return; e.stopImmediatePropagation(); $('settings').showModal(); }, true);
+  // jedna zębatka: standardowe okno ustawień ma przycisk „Ustawienia programu”
+  window.PakerMoreSettings = () => $('settings').showModal();
   $('setClose').onclick = () => $('settings').close();
   $('setLang').onchange = e => chooseLang(e.target.value);
   let theme = 'system'; try { theme = localStorage.getItem('theme') || 'system'; } catch {}
