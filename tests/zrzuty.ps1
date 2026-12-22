@@ -22,7 +22,7 @@ function ClickName($p, $name) {
 }
 foreach ($m in @(@('jasny', '1'), @('ciemny', '2'))) {
   New-Item -Force 'HKCU:\Software\Paker\PrintToPDF' | Out-Null
-  Set-ItemProperty 'HKCU:\Software\Paker\PrintToPDF' Language 'pl'; Set-ItemProperty 'HKCU:\Software\Paker\PrintToPDF' Theme $m[1]
+  Set-ItemProperty 'HKCU:\Software\Paker\PrintToPDF' Language 'pl'; Set-ItemProperty 'HKCU:\Software\Paker\PrintToPDF' Theme ([int]$m[1]) -Type DWord
   $p = Start-Process $Exe -PassThru; Start-Sleep 8
   try {
     Shot "$($m[0])-1-okno"
