@@ -346,7 +346,7 @@ public class MainActivity : Activity
     {
         var i = new Intent(Intent.ActionSend);
         i.SetType("image/png");
-        i.PutExtra(Intent.ExtraEmail, new[] { "j.kusa87@gmail.com" });
+        i.PutExtra(Intent.ExtraEmail, new[] { "pakersoft@gmail.com" });
         i.PutExtra(Intent.ExtraSubject, "[Uwagi] Print to PDF by Paker (Android " + Updater.Current(this) + ")");
         i.PutExtra(Intent.ExtraText, text + "\n\n" + Build.Manufacturer + " " + Build.Model + ", Android " + Build.VERSION.Release);
         if (_screenshot != null)
