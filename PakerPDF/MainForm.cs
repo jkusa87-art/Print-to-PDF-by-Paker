@@ -68,7 +68,7 @@ internal sealed class MainForm : Form
             Text = L.T("drukuje i konwertuje do PDF", "prints and converts to PDF"),
         }, 1, 1);
         // standard Paker: jedna ikona ustawień w prawym górnym rogu, w jednym poziomie z nazwą
-        _settings.Margin = new Padding(8, 4, 0, 0); _settings.Anchor = AnchorStyles.Top | AnchorStyles.Right; _settings.AccessibleName = L.T("Ustawienia", "Settings"); _settings.AccessibleRole = AccessibleRole.PushButton;
+        _settings.Margin = new Padding(8, 4, 0, 0); _settings.Anchor = AnchorStyles.Top | AnchorStyles.Right; _settings.Text = _settings.AccessibleName = L.T("Ustawienia", "Settings"); _settings.AccessibleRole = AccessibleRole.PushButton;
         new ToolTip().SetToolTip(_settings, L.T("Ustawienia", "Settings"));
         _settings.Click += (_, _) => App.OpenSettings();
         head.Controls.Add(_settings, 2, 0); head.SetRowSpan(_settings, 2);

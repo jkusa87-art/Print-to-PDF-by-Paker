@@ -72,9 +72,11 @@ internal static class PakerAds
     {
         private const TextFormatFlags Flags = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine
             | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
-        private static readonly Color Ink = Color.FromArgb(29, 29, 31);
-        private static readonly Color Muted = Color.FromArgb(105, 105, 110);
-        private static readonly Color Line = Color.FromArgb(215, 215, 220);
+        // kolory idą za tłem paska, więc napisy są czytelne w jasnym i ciemnym motywie, także po przełączeniu w trakcie pracy
+        private bool Dark => BackColor.GetBrightness() < 0.5f;
+        private Color Ink => Dark ? Color.FromArgb(240, 240, 240) : Color.FromArgb(29, 29, 31);
+        private Color Muted => Dark ? Color.FromArgb(178, 184, 196) : Color.FromArgb(90, 90, 96);
+        private Color Line => Dark ? Color.FromArgb(70, 74, 84) : Color.FromArgb(215, 215, 220);
         private static readonly Color Accent = Color.FromArgb(240, 138, 36);
 
         private readonly string _open;
@@ -89,7 +91,7 @@ internal static class PakerAds
             _open = open;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             SetStyle(ControlStyles.Selectable, false);
-            BackColor = Color.White;
+            BackColor = Theme.Surface;
             Cursor = Cursors.Hand;
             AccessibleRole = AccessibleRole.Link;
         }
