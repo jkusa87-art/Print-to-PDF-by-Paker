@@ -34,6 +34,7 @@ VIAddVersionKey "CompanyName" "Paker"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "nsDialogs.nsh"
+!include "skroty.nsh"
 
 !define MUI_ICON "pakerpdf.ico"
 !define MUI_UNICON "pakerpdf.ico"
@@ -412,6 +413,7 @@ Section "Uninstall"
   !insertmacro UnMenuFor ".gif"
   !insertmacro UnMenuFor ".tif"
   !insertmacro UnMenuFor ".tiff"
+  !insertmacro PakerUsunSkroty "$INSTDIR\${EXE}" all
   Delete "$SMPROGRAMS\Print to PDF by Paker.lnk"
   ${un.GetFileName} "$INSTDIR" $0
   ${If} $0 == "Print to PDF by Paker"
