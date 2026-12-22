@@ -30,7 +30,7 @@ const T = {
     saveAs: 'Zapisz…', share: 'Udostępnij', openPdf: 'Otwórz', printPdf: 'Drukuj', made: 'PDF gotowy: {f} ({p} str.)', saved: 'Zapisano: {f}',
     printerTitle: 'Drukarka w każdej aplikacji', printerText: 'Wybierz Drukuj i drukarkę „Print to PDF by Paker”. Nie ma jej na liście? Włącz ją w ustawieniach drukowania.', printerBtn: 'Ustawienia drukowania',
     settings: 'Ustawienia', theme: 'Motyw', themeSystem: 'Systemowy', themeLight: 'Jasny', themeDark: 'Ciemny', language: 'Język', close: 'Zamknij',
-    feedback: 'Prześlij uwagi', fbText: 'Napisz, co poprawić. Zrzut ekranu dołączy się sam do e-maila.', fbMail: 'E-mail (Gmail)', fbGit: 'GitHub', checkUpdate: 'Sprawdź aktualizacje', project: 'Projekt na GitHubie',
+    feedback: 'Prześlij uwagi', fbText: 'Napisz, co poprawić. Zrzut ekranu dołączy się sam do e-maila.', fbMail: 'E-mail (Gmail)', checkUpdate: 'Sprawdź aktualizacje', project: 'Projekt na GitHubie',
     upToDate: 'Masz najnowszą wersję ({v})', updAvail: 'Nowa wersja {v} – zaktualizować?', updating: 'Pobieranie… {p}%', updFail: 'Nie udało się sprawdzić aktualizacji', allowInstall: 'Włącz zgodę na instalowanie i spróbuj ponownie',
     unsupported: 'Tego formatu nie da się zamienić w przeglądarce – pominięty',
     unsupportedOffice: 'Starszy format .doc/.xls/.ppt – otwórz plik i wydrukuj go na drukarce Print to PDF by Paker – pominięty',
@@ -55,7 +55,7 @@ const T = {
     saveAs: 'Save…', share: 'Share', openPdf: 'Open', printPdf: 'Print', made: 'PDF ready: {f} ({p} pages)', saved: 'Saved: {f}',
     printerTitle: 'A printer in every app', printerText: 'Choose Print and the “Print to PDF by Paker” printer. Not on the list? Enable it in printing settings.', printerBtn: 'Printing settings',
     settings: 'Settings', theme: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark', language: 'Language', close: 'Close',
-    feedback: 'Send feedback', fbText: 'Tell us what to improve. A screenshot is attached to the e-mail automatically.', fbMail: 'E-mail (Gmail)', fbGit: 'GitHub', checkUpdate: 'Check for updates', project: 'Project on GitHub',
+    feedback: 'Send feedback', fbText: 'Tell us what to improve. A screenshot is attached to the e-mail automatically.', fbMail: 'E-mail (Gmail)', checkUpdate: 'Check for updates', project: 'Project on GitHub',
     upToDate: 'You have the latest version ({v})', updAvail: 'New version {v} – update?', updating: 'Downloading… {p}%', updFail: 'Could not check for updates', allowInstall: 'Allow installing and try again',
     unsupported: 'This format cannot be converted in the browser – skipped',
     unsupportedOffice: 'Old .doc/.xls/.ppt format – open the file and print it to the Print to PDF by Paker printer – skipped',
@@ -527,7 +527,6 @@ if (host) {
   $('fbBtn').onclick = () => { $('settings').close(); setTimeout(() => { send({ cmd: 'screenshot' }); setTimeout(() => $('fb').showModal(), 150); }, 150); };
   $('fbClose').onclick = () => $('fb').close();
   $('fbMail').onclick = () => { send({ cmd: 'feedbackMail', text: $('fbInput').value }); $('fb').close(); };
-  $('fbGit').onclick = () => { send({ cmd: 'link', url: 'https://github.com/jkusa87-art/Print-to-PDF-by-Paker/issues/new?body=' + encodeURIComponent($('fbInput').value) }); $('fb').close(); };
 }
 if (!host && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if ('launchQueue' in window) {

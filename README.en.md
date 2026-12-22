@@ -35,7 +35,7 @@ Free for everyone, including companies, schools and public offices. No sign-up. 
 
 **Updates:** the program checks GitHub once a day and offers a one-click update (Settings → Updates → Check now; can be turned off).
 
-**Feedback:** [send feedback or report a bug](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/issues/new/choose) – also available in Settings → Project. A ⭐ helps others find the program.
+**Feedback:** [send feedback or report a bug](https://pakersoft.com/feedback/index.html#app=print-to-pdf) – also available in Settings → Project. A ⭐ helps others find the program.
 
 Uninstall via Windows Settings → Apps → Print to PDF by Paker – the printer is removed too.
 

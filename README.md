@@ -85,7 +85,7 @@ Szczegóły instalacji: `C:\ProgramData\Paker\PrintToPDF\install.log`.
 sprawdzić raz dziennie, czy na GitHubie jest nowa wersja (można je wyłączyć w ustawieniach).
 
 ## 💬 Opinie i sugestie
-Masz pomysł, uwagę albo coś nie działa? **[Napisz opinię albo zgłoś błąd](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/issues/new/choose)** –
+Masz pomysł, uwagę albo coś nie działa? **[Napisz opinię albo zgłoś błąd](https://pakersoft.com/feedback/index.html#app=print-to-pdf)** –
 każda wiadomość pomaga ulepszyć program. To samo znajdziesz w programie: ⚙ Ustawienia → Projekt.
 Jeśli program Ci się przydaje, zostaw ⭐ na GitHubie – dzięki temu łatwiej go znaleźć innym.
 
