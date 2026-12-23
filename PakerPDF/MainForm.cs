@@ -41,6 +41,7 @@ internal sealed class MainForm : Form
         AllowDrop = true;
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(12) };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); // zawartość nigdy szersza niż okno
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
