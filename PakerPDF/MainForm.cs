@@ -32,7 +32,9 @@ internal sealed class MainForm : Form
     {
         Text = App.Name;
         Icon = App.Icon;
+        SuspendLayout();
         Font = new Font("Segoe UI", 9f);
+        AutoScaleDimensions = new SizeF(96F, 96F); // wymiary poniżej są dla 100%; bez tego przy 150% rosły same napisy
         AutoScaleMode = AutoScaleMode.Dpi;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(760, 544);
@@ -181,8 +183,11 @@ internal sealed class MainForm : Form
         DragOver += OnDragOver;
         DragDrop += OnDragDrop;
 
+        ResumeLayout(false);
+        PerformLayout();
+
         Theme.Hook(this);
-        Load += (_, _) => { StyleAccent(); RefreshPrinterBar(); UpdateButtons(); FitColumns(); };
+        Load += (_, _) => { ScaleColumns(); StyleAccent(); RefreshPrinterBar(); UpdateButtons(); FitColumns(); };
 
         // motyw „systemowy” podąża za zmianą jasny/ciemny w ustawieniach Windows
         Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnSystemPrefs;
@@ -226,6 +231,14 @@ internal sealed class MainForm : Form
         b.Height = 34;
         b.Margin = new Padding(0, 0, 0, 6);
         b.Click += click;
+    }
+
+    /// <summary>Kolumny listy nie skalują się same razem z oknem.</summary>
+    private void ScaleColumns()
+    {
+        _list.Columns[0].Width = LogicalToDeviceUnits(36);
+        _list.Columns[2].Width = LogicalToDeviceUnits(60);
+        _list.Columns[3].Width = LogicalToDeviceUnits(140);
     }
 
     private void FitColumns()
