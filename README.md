@@ -120,7 +120,7 @@ Szybciej: zaznacz pliki PDF/zdjęcia w Eksploratorze → prawy przycisk → **Po
 Przycisk **⚙ Ustawienia** w prawym dolnym rogu okna (ikonę przy zegarze włączysz w ustawieniach):
 - **Język** – jak Windows albo jeden z 14 (gdy języka Windows nie ma na liście – angielski),
 - **Motyw** – systemowy, jasny albo ciemny,
-- **Po wydrukowaniu** – pokaż okno (łączenie plików) albo **zapisz od razu do folderu** (domyślnie `Dokumenty\PDF`),
+- **Po wydrukowaniu** – pokaż okno (łączenie plików) albo **zapisz od razu do folderu** (domyślnie `Pobrane\Paker\Drukuj do PDF`),
 - **Otwórz PDF po zapisaniu**,
 - **Uruchamiaj razem z Windows**,
 - **Zainstaluj / napraw drukarkę**, gdyby zniknęła z listy drukarek.

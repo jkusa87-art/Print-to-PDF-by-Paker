@@ -78,8 +78,7 @@ internal sealed class SettingsForm : Form
         folderRow.Controls.Add(_folder, 0, 0);
         folderRow.Controls.Add(_browse, 1, 0);
         Full(folderRow);
-        _modeAuto.CheckedChanged += (_, _) => folderRow.Enabled = _modeAuto.Checked;
-        folderRow.Enabled = auto;
+        // ten sam folder podpowiada też okno „Zapisz jako PDF”
 
         _openAfter.Text = L.T("Otwórz PDF po zapisaniu", "Open the PDF after saving");
         _openAfter.AutoSize = true;
@@ -209,7 +208,9 @@ internal sealed class SettingsForm : Form
         get
         {
             string d = Settings.Get("AutoSaveFolder", "");
-            return d.Length > 0 ? d : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PDF");
+            // dawny domyślny folder (Dokumenty\PDF) zmienia się na Pobrane\Paker\…; zapisane pliki zostają na miejscu
+            string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PDF");
+            return d.Length > 0 && !d.Equals(old, StringComparison.OrdinalIgnoreCase) ? d : PakerFolder.Standard;
         }
     }
 

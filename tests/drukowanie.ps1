@@ -53,9 +53,15 @@ public static class Dpi {
 }
 "@
 try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "Rozdzielczosc: $_" }
+@'
+Add-Type -Name U -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(System.IntPtr c); [DllImport("user32.dll")] public static extern System.IntPtr MonitorFromPoint(long p, uint f); [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(System.IntPtr m, int t, out uint x, out uint y);'
+[W.U]::SetProcessDpiAwarenessContext([IntPtr](-4)) | Out-Null
+$x = [uint32]0; $y = [uint32]0; [W.U]::GetDpiForMonitor([W.U]::MonitorFromPoint(0, 1), 0, [ref]$x, [ref]$y) | Out-Null; $x
+'@ | Set-Content "$env:TEMP\dpi.ps1"
 foreach ($i in 3, 2, 1) { [Dpi]::SystemParametersInfo(0x9F, $i, [IntPtr]::Zero, 1) | Out-Null; Start-Sleep 3
-  $v = & powershell -NoProfile -Command 'Add-Type -Name U -Namespace W -MemberDefinition "[DllImport(\"user32.dll\")] public static extern bool SetProcessDpiAwarenessContext(System.IntPtr c); [DllImport(\"user32.dll\")] public static extern uint GetDpiForSystem();"; [W.U]::SetProcessDpiAwarenessContext([IntPtr](-4)) | Out-Null; [W.U]::GetDpiForSystem()'
-  Write-Host "Skala nr ${i}: $v dpi"; if ([int]$v -ge 144) { break } }
+  $v = [int](& powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\dpi.ps1" | Select-Object -Last 1)
+  Write-Host "Skala nr ${i}: $v dpi"; if ($v -ge 144) { break } }
+if ($v -lt 120) { throw "Nie udalo sie wlaczyc skalowania ($v dpi)" }
 $n = Count; 'Trzeci wydruk' | Out-Printer -Name $printer
 WaitFor 'wydruk przy skalowaniu odebrany' 90 { (Count) -gt $n }
 $own = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, (Get-Process PakerPDF | Select-Object -First 1).Id)

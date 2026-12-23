@@ -489,14 +489,16 @@ internal sealed class MainForm : Form
 
     // ───────────────────────── zapis ─────────────────────────
 
-    private string LastDir
+    private static string _lastDir = "";
+    /// <summary>Folder zapisu z ustawień; inny, wybrany przy zapisie, pamiętamy do zamknięcia programu.</summary>
+    private static string LastDir
     {
         get
         {
-            string d = Settings.Get("LastDir", "");
-            return Directory.Exists(d) ? d : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (Directory.Exists(_lastDir)) return _lastDir;
+            try { return Directory.CreateDirectory(SettingsForm.AutoSaveFolder).FullName; } catch { return PakerFolder.Ready(); }
         }
-        set => Settings.Set("LastDir", value);
+        set => _lastDir = value;
     }
 
     private string SafeName()
