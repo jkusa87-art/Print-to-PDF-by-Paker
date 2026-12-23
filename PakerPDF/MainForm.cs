@@ -50,7 +50,6 @@ internal sealed class MainForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         Controls.Add(root);
-        PakerAds.Attach(this, "print-to-pdf"); // baner z innymi programami Paker
 
         // ── nagłówek ──
         var head = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 3, Margin = new Padding(0, 0, 0, 10) };
@@ -185,6 +184,7 @@ internal sealed class MainForm : Form
 
         ResumeLayout(false);
         PerformLayout();
+        PakerAds.Attach(this, "print-to-pdf"); // baner sam przelicza swój rozmiar, więc dopiero po skalowaniu okna
 
         Theme.Hook(this);
         Load += (_, _) => { ScaleColumns(); StyleAccent(); RefreshPrinterBar(); UpdateButtons(); FitColumns(); };
