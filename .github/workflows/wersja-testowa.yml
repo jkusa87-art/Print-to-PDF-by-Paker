@@ -39,6 +39,8 @@ jobs:
           if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
           & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=${{ env.VERSION }} /DSRCDIR=..\publish installer\pakerpdf.nsi
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Prawdziwy wydruk po cichej instalacji
+        run: ./tests/drukowanie.ps1 -Setup (Resolve-Path "installer\PakerPDF-Setup-$env:VERSION.exe")
       - name: Pakiet MSIX dla Microsoft Store
         run: |
           $layout = "msix-layout"

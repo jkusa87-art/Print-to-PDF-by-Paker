@@ -272,6 +272,9 @@ Function .onInstSuccess
   ${GetOptions} $R0 "/RUN" $R1
   ${IfNot} ${Errors}
     Exec '"$WINDIR\explorer.exe" "$INSTDIR\${EXE}"'
+  ${Else}
+    ; instalator zamknął działający program – uruchom go z powrotem w tle, inaczej nikt nie odbierze wydruków
+    nsExec::Exec '"$SYSDIR\schtasks.exe" /run /tn "\Paker\Print to PDF"'
   ${EndIf}
 FunctionEnd
 

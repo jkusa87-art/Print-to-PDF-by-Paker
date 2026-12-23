@@ -21,7 +21,15 @@ internal static class Program
             catch (Exception ex) { log.WriteLine(ex.ToString()); return 1; }
         }
 
-        bool agent = args.Contains("--agent");
+        // zadanie Windows budzi program przy drukowaniu (gdy jest wyłączony) i zaraz po instalacji
+        bool wake = args.Contains("--wake"), agent = args.Contains("--agent");
+        if (wake)
+        {
+            bool installed = false;
+            try { installed = File.Exists(Printer.StartMarker); if (installed) File.Delete(Printer.StartMarker); } catch { }
+            if (installed) agent = true;
+            else if (!Printer.WaitForPrintout(TimeSpan.FromSeconds(10))) return 0; // drukowano na innej drukarce
+        }
         var files = args.Where(a => !a.StartsWith("--")).ToList();
         // wersja ze Sklepu: Windows uruchamia program „zadaniem startowym” pakietu (bez argumentów) – działamy wtedy w tle
         if (Store.LaunchedByStartupTask()) agent = true;
@@ -32,14 +40,14 @@ internal static class Program
         if (!single.IsFirst)
         {
             // program już działa – przekaż mu pliki albo poproś o pokazanie okna
-            var lines = files.Count > 0 ? files.Select(f => "ADD\t" + Path.GetFullPath(f)) : agent ? Array.Empty<string>() : new[] { "SHOW" };
+            var lines = files.Count > 0 ? files.Select(f => "ADD\t" + Path.GetFullPath(f)) : agent || wake ? Array.Empty<string>() : new[] { "SHOW" };
             if (lines.Any()) SingleInstance.Send(lines);
             return 0;
         }
 
         ApplicationConfiguration.Initialize();
         Theme.InitProcess();
-        Application.Run(new App(single, showWindow: !agent || files.Count > 0, files));
+        Application.Run(new App(single, showWindow: !(agent || wake) || files.Count > 0, files));
         return 0;
     }
 }

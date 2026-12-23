@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security;
 using System.Security.AccessControl;
 using System.Security.Principal;
 
@@ -21,6 +22,38 @@ internal static class Printer
     /// <summary>Plik, do którego bufor wydruku Windows zapisuje każde zadanie (to jest „port” drukarki).</summary>
     public static string PortFile => Path.Combine(SpoolDir, "PrintToPDF-by-Paker.pdf");
 
+    /// <summary>Znacznik zostawiany przez instalator: zadanie Windows ma teraz uruchomić program w tle.</summary>
+    public static string StartMarker => Path.Combine(SpoolDir, "start");
+    public const string TaskName = "Print to PDF";
+
+    /// <summary>Czeka, aż na naszej drukarce pojawi się zadanie albo gotowy plik.</summary>
+    public static bool WaitForPrintout(TimeSpan limit)
+    {
+        var end = DateTime.UtcNow + limit;
+        do
+        {
+            if (File.Exists(PortFile) || PrintQueue.Jobs(Name).Count > 0) return true;
+            Thread.Sleep(250);
+        } while (DateTime.UtcNow < end);
+        return false;
+    }
+
+    /// <summary>Zadanie Windows, które uruchamia program, gdy ktoś drukuje, a program nie działa. Bez uprawnień administratora.</summary>
+    private static string TaskXml(string exe)
+    {
+        const string log = "Microsoft-Windows-PrintService/Operational";
+        string query = $"<QueryList><Query Id=\"0\" Path=\"{log}\"><Select Path=\"{log}\">*[System[(EventID=800 or EventID=801 or EventID=307)]]</Select></Query></QueryList>";
+        static string X(string s) => SecurityElement.Escape(s)!;
+        return "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">" +
+            "<RegistrationInfo><Author>PakerSoft.com</Author><Description>Print to PDF by Paker</Description></RegistrationInfo>" +
+            $"<Triggers><EventTrigger><Enabled>true</Enabled><Subscription>{X(query)}</Subscription></EventTrigger></Triggers>" +
+            "<Principals><Principal id=\"Author\"><GroupId>S-1-5-32-545</GroupId><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>" +
+            "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>" +
+            "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><AllowHardTerminate>false</AllowHardTerminate><AllowStartOnDemand>true</AllowStartOnDemand>" +
+            "<Enabled>true</Enabled><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Priority>5</Priority></Settings>" +
+            $"<Actions Context=\"Author\"><Exec><Command>{X(exe)}</Command><Arguments>--wake</Arguments></Exec></Actions></Task>";
+    }
+
     public static bool IsInstalled()
     {
         try
@@ -42,6 +75,18 @@ internal static class Printer
         catch (Exception ex) { log.WriteLine("Folder kolejki: " + ex.Message); return 2; }
 
         int rc = RunPowerShell(InstallScript(), log);
+        // budzenie programu przy drukowaniu; niepowodzenie nie przeszkadza samej drukarce
+        try
+        {
+            File.WriteAllText(StartMarker, "");
+            RunPowerShell($@"
+$ErrorActionPreference = 'Stop'
+wevtutil sl 'Microsoft-Windows-PrintService/Operational' /e:true
+Register-ScheduledTask -TaskPath '\Paker\' -TaskName '{TaskName}' -Xml '{Ps(TaskXml(Environment.ProcessPath!))}' -Force | Out-Null
+Write-Output 'Zadanie OK'
+", log);
+        }
+        catch (Exception ex) { log.WriteLine("Zadanie: " + ex.Message); }
         return rc;
     }
 
@@ -73,6 +118,7 @@ Write-Output 'OK'
 
     private static string UninstallScript() => $@"
 $port = '{Ps(PortFile)}'; $name = '{Ps(Name)}'
+Unregister-ScheduledTask -TaskPath '\Paker\' -TaskName '{TaskName}' -Confirm:$false -ErrorAction SilentlyContinue
 Remove-Printer -Name $name -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 500
 Remove-PrinterPort -Name $port -ErrorAction SilentlyContinue

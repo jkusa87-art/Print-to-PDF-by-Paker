@@ -67,7 +67,7 @@ internal sealed class SpoolWatcher : IDisposable
     }
 
     private static bool IsMine(PrintQueue.Job j) =>
-        j.User.Length == 0 || j.User.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase);
+        j.User.Length == 0 || j.User[(j.User.LastIndexOf('\\') + 1)..].Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase);
 
     private static bool CanOpenExclusive(string f)
     {
