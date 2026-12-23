@@ -208,7 +208,7 @@ internal sealed class SettingsForm : Form
         get
         {
             string d = Settings.Get("AutoSaveFolder", "");
-            // dawny domyślny folder (Dokumenty\PDF) zmienia się na Pobrane\Paker\…; zapisane pliki zostają na miejscu
+            // dawny domyślny folder (Dokumenty\PDF) zmienia się na Pulpit\Paker\…; zapisane pliki zostają na miejscu
             string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PDF");
             return d.Length > 0 && !d.Equals(old, StringComparison.OrdinalIgnoreCase) ? d : PakerFolder.Standard;
         }
