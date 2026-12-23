@@ -11,7 +11,7 @@
     <ApplicationId>io.github.jkusa87art.printtopdf</ApplicationId>
     <ApplicationTitle>Print to PDF by Paker</ApplicationTitle>
     <ApplicationDisplayVersion>0.10.12</ApplicationDisplayVersion>
-    <ApplicationVersion>1011</ApplicationVersion>
+    <ApplicationVersion>1012</ApplicationVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
   </PropertyGroup>
