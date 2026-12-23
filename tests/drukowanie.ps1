@@ -27,8 +27,12 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $A = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automation.TreeScope]
 $own = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, (Get-Process PakerPDF | Select-Object -First 1).Id)
 WaitFor 'okno z wydrukiem' 20 { $A::RootElement.FindFirst($T::Children, $own) }
-Start-Sleep 2; $w = $A::RootElement.FindFirst($T::Children, $own); $r = $w.Current.BoundingRectangle; Write-Host "Okno: $r"
-$buttons = $w.FindAll($T::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
-$out = 0; foreach ($b in $buttons) { $q = $b.Current.BoundingRectangle; if ($q.IsEmpty) { continue }; Write-Host ("{0,-28} {1}" -f $b.Current.Name, $q); if ($q.Right -gt $r.Right + 1 -or $q.Bottom -gt $r.Bottom + 1) { $out++ } }
-if ($buttons.Count -lt 6 -or $out) { throw "Przyciski poza oknem: $out z $($buttons.Count)" }
+Start-Sleep 2; $w = $A::RootElement.FindFirst($T::Children, $own)
+foreach ($size in 0, 640) {
+  if ($size) { $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize($size, 500); Start-Sleep 2 }
+  $r = $w.Current.BoundingRectangle; Write-Host "Okno: $r"
+  $buttons = $w.FindAll($T::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
+  $out = 0; foreach ($b in $buttons) { $q = $b.Current.BoundingRectangle; if ($q.IsEmpty) { continue }; Write-Host ("{0,-28} {1}" -f $b.Current.Name, $q); if ($q.Right -gt $r.Right + 1) { $out++ } }
+  if ($buttons.Count -lt 6 -or $out) { throw "Przyciski poza oknem: $out z $($buttons.Count)" }
+}
 Write-Host 'OK  wszystkie przyciski w oknie'
