@@ -8,7 +8,7 @@ internal sealed class SettingsForm : Form
     private readonly RadioButton _modeWindow = new(), _modeAuto = new();
     private readonly TextBox _folder = new() { ReadOnly = true };
     private readonly PakerButton _browse = new();
-    private readonly CheckBox _openAfter = new(), _startup = new(), _autoUpdate = new(), _ocr = new();
+    private readonly CheckBox _openAfter = new(), _startup = new(), _autoUpdate = new(), _ocr = new(), _tray = new();
     private readonly Label _printerState = new();
     private readonly PakerButton _printerBtn = new();
 
@@ -99,6 +99,13 @@ internal sealed class SettingsForm : Form
         _startup.AutoSize = true;
         _startup.Checked = Store.IsPackaged ? Store.GetStartupEnabled() : Settings.GetBool("StartWithWindows", true);
         Full(_startup);
+        _tray.Text = L.T("Pokazuj ikonę przy zegarze", "Show the icon near the clock");
+        _tray.AutoSize = true;
+        _tray.Checked = App.TrayIcon;
+        Full(_tray);
+        var quit = new PakerButton { Text = L.T("Zakończ program", "Exit the program"), AutoSize = true, Margin = new Padding(0, 6, 0, 0) };
+        quit.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); App.Quit(); };
+        Full(quit);
 
         var pr = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
         _printerState.AutoSize = true;
@@ -234,6 +241,7 @@ internal sealed class SettingsForm : Form
         Settings.SetBool("OpenAfterSave", _openAfter.Checked);
         Settings.SetBool("Ocr", _ocr.Checked);
         Settings.SetBool("StartWithWindows", _startup.Checked);
+        App.TrayIcon = _tray.Checked;
         if (Store.IsPackaged) Store.SetStartupEnabled(_startup.Checked);
         else Updater.AutoCheck = _autoUpdate.Checked;
         L.Reload();

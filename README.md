@@ -100,7 +100,7 @@ Darmowy dla wszystkich – także dla firm, szkół i urzędów. Bez rejestracji
 2. Windows może pokazać niebieskie okno **„System Windows ochronił ten komputer”** (program nie ma jeszcze płatnego podpisu cyfrowego).
    Kliknij **„Więcej informacji”**, a potem **„Uruchom mimo to”**.
 3. Zgódź się na uprawnienia administratora – są potrzebne tylko do dodania drukarki.
-4. Gotowe. Program uruchamia się razem z Windows i czeka w tle (ikona przy zegarze).
+4. Gotowe. Program uruchamia się razem z Windows i czeka w tle.
 
 ### Drukowanie do PDF
 1. W dowolnym programie wybierz **Drukuj** (Ctrl+P).
@@ -117,7 +117,7 @@ Darmowy dla wszystkich – także dla firm, szkół i urzędów. Bez rejestracji
 Szybciej: zaznacz pliki PDF/zdjęcia w Eksploratorze → prawy przycisk → **Połącz w PDF (Paker)**.
 
 ### Ustawienia
-Przycisk **⚙ Ustawienia** w prawym dolnym rogu okna (albo prawy przycisk na ikonie przy zegarze):
+Przycisk **⚙ Ustawienia** w prawym dolnym rogu okna (ikonę przy zegarze włączysz w ustawieniach):
 - **Język** – jak Windows albo jeden z 14 (gdy języka Windows nie ma na liście – angielski),
 - **Motyw** – systemowy, jasny albo ciemny,
 - **Po wydrukowaniu** – pokaż okno (łączenie plików) albo **zapisz od razu do folderu** (domyślnie `Dokumenty\PDF`),
@@ -135,7 +135,7 @@ Ustawienia Windows → Aplikacje → **Print to PDF by Paker** → Odinstaluj. D
 
 ## Pytania
 
-**Nic się nie dzieje po wydrukowaniu.** Sprawdź, czy przy zegarze jest ikona programu. Jeśli nie – uruchom
+**Nic się nie dzieje po wydrukowaniu.** Program musi działać w tle. Jeśli go zakończono – uruchom
 *Print to PDF by Paker* z menu Start. Ostatni wydruk poczeka i pojawi się po uruchomieniu programu.
 
 **Drukarki nie ma na liście.** Otwórz program → ⚙ Ustawienia → **Zainstaluj drukarkę**. Drukarka korzysta z wbudowanej

@@ -71,7 +71,8 @@ internal sealed class App : ApplicationContext
         _ = _form.Handle; // utwórz uchwyt, by Invoke działał zanim okno będzie widoczne
         _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 
-        _tray = new NotifyIcon { Icon = Icon, Text = Name, Visible = true };
+        _tray = new NotifyIcon { Icon = Icon, Text = Name, Visible = TrayIcon };
+        _tray.BalloonTipClosed += (_, _) => { if (!Exiting) _tray.Visible = TrayIcon; };
         BuildTrayMenu();
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
         _tray.BalloonTipClicked += (_, _) =>
@@ -79,6 +80,7 @@ internal sealed class App : ApplicationContext
             if (_pendingUpdate != null) { var u = _pendingUpdate; _pendingUpdate = null; ShowWindow(); UpdateForm.Show(_form, u, manual: false); }
             else if (_lastAutoSaved != null && File.Exists(_lastAutoSaved)) Shell("/select,\"" + _lastAutoSaved + "\"", explorer: true);
             else ShowWindow();
+            if (!Exiting) _tray.Visible = TrayIcon;
         };
 
         CleanOldJobs();
@@ -110,13 +112,25 @@ internal sealed class App : ApplicationContext
             {
                 _pendingUpdate = info;
                 _lastAutoSaved = null;
-                _tray.ShowBalloonTip(8000, Name,
+                Tip(8000,
                     L.F("Dostępna jest nowa wersja {0}. Kliknij, aby zaktualizować.",
                         "Version {0} is available. Click to update.", info.Version.ToString(3)), ToolTipIcon.Info);
             }
         };
         if (!Store.IsPackaged) _updateTimer.Start();
     }
+
+    /// <summary>Ikona przy zegarze; domyślnie ukryta. Na czas powiadomienia Windows wymaga jej pokazania.</summary>
+    public static bool TrayIcon { get => Settings.GetBool("TrayIcon", false); set => Settings.SetBool("TrayIcon", value); }
+
+    private void Tip(int ms, string text, ToolTipIcon icon)
+    {
+        _tray.Visible = true;
+        _tray.ShowBalloonTip(ms, Name, text, icon);
+    }
+
+    /// <summary>Zakończenie programu z okna ustawień (bez ikony przy zegarze nie ma innego miejsca).</summary>
+    public static void Quit() => _current?._ui.Post(_ => _current.ExitApp(), null);
 
     private string? _lastAutoSaved;
 
@@ -153,13 +167,13 @@ internal sealed class App : ApplicationContext
                 _lastAutoSaved = dest;
                 _pendingUpdate = null;
                 if (Settings.GetBool("OpenAfterSave", true)) Shell(dest);
-                else _tray.ShowBalloonTip(4000, Name,
+                else Tip(4000,
                     L.T("Zapisano: ", "Saved: ") + dest + L.T("\nKliknij, aby pokazać w folderze.", "\nClick to show in folder."), ToolTipIcon.Info);
                 return;
             }
             catch (Exception ex)
             {
-                _tray.ShowBalloonTip(5000, Name,
+                Tip(5000,
                     L.T("Nie udało się zapisać automatycznie – wydruk jest w oknie programu. ", "Automatic save failed – the printout is in the program window. ") + ex.Message, ToolTipIcon.Warning);
             }
         }
@@ -176,6 +190,7 @@ internal sealed class App : ApplicationContext
         if (!app._form.Visible) app.ShowWindow();
         using var f = new SettingsForm();
         if (f.ShowDialog(app._form) != DialogResult.OK) return;
+        app._tray.Visible = TrayIcon;
 
         if (f.LanguageChanged)
         {
@@ -245,8 +260,10 @@ internal sealed class App : ApplicationContext
     {
         if (_current == null || Settings.GetBool("HiddenHintShown", false)) return;
         Settings.SetBool("HiddenHintShown", true);
-        _current._tray.ShowBalloonTip(5000, Name,
-            L.T("Program działa dalej w tle i czeka na wydruki. Ikona jest przy zegarze.",
+        _current.Tip(5000, !TrayIcon
+            ? L.T("Program działa dalej w tle i czeka na wydruki. Otworzysz go skrótem.",
+                "The program keeps running in the background, waiting for printouts. Open it with its shortcut.")
+            : L.T("Program działa dalej w tle i czeka na wydruki. Ikona jest przy zegarze.",
                 "The program keeps running in the background, waiting for printouts. Its icon is next to the clock."), ToolTipIcon.Info);
     }
 
