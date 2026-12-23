@@ -28,11 +28,37 @@ $A = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automat
 $own = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, (Get-Process PakerPDF | Select-Object -First 1).Id)
 WaitFor 'okno z wydrukiem' 20 { $A::RootElement.FindFirst($T::Children, $own) }
 Start-Sleep 2; $w = $A::RootElement.FindFirst($T::Children, $own)
-foreach ($size in 0, 640) {
-  if ($size) { $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize($size, 500); Start-Sleep 2 }
-  $r = $w.Current.BoundingRectangle; Write-Host "Okno: $r"
-  $buttons = $w.FindAll($T::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
-  $out = 0; foreach ($b in $buttons) { $q = $b.Current.BoundingRectangle; if ($q.IsEmpty) { continue }; Write-Host ("{0,-28} {1}" -f $b.Current.Name, $q); if ($q.Right -gt $r.Right + 1) { $out++ } }
-  if ($buttons.Count -lt 6 -or $out) { throw "Przyciski poza oknem: $out z $($buttons.Count)" }
+function CheckWindow($w, $sizes) {
+  foreach ($size in $sizes) {
+    if ($size) { $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize($size, $size * 0.75); Start-Sleep 2 }
+    $r = $w.Current.BoundingRectangle; Write-Host "Okno: $r"
+    $buttons = $w.FindAll($T::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
+    $out = 0; foreach ($b in $buttons) { $q = $b.Current.BoundingRectangle; if ($q.IsEmpty) { continue }; Write-Host ("{0,-28} {1}" -f $b.Current.Name, $q); if ($q.Right -gt $r.Right + 1) { $out++ } }
+    if ($buttons.Count -lt 6 -or $out) { throw "Przyciski poza oknem: $out z $($buttons.Count)" }
+  }
 }
-Write-Host 'OK  wszystkie przyciski w oknie'
+CheckWindow $w 0, 640
+Write-Host 'OK  wszystkie przyciski w oknie (100%)'
+
+# To samo przy skalowaniu Windows 150%, częstym na laptopach
+Stop-Process -Name PakerPDF -Force; Start-Sleep 1
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class Dpi {
+  [DllImport("user32.dll", SetLastError = true)] public static extern bool SystemParametersInfo(uint a, int b, IntPtr c, uint d);
+  [DllImport("user32.dll")] public static extern IntPtr MonitorFromPoint(long p, uint f);
+  [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr m, int t, out uint x, out uint y);
+  [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr c);
+  public static uint Now() { uint x, y; GetDpiForMonitor(MonitorFromPoint(0, 1), 0, out x, out y); return x; }
+}
+"@
+try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "Rozdzielczosc: $_" }
+foreach ($i in 3, 2, 1) { [Dpi]::SystemParametersInfo(0x9F, $i, [IntPtr]::Zero, 1) | Out-Null; Start-Sleep 3
+  $v = & powershell -NoProfile -Command 'Add-Type -Name U -Namespace W -MemberDefinition "[DllImport(\"user32.dll\")] public static extern bool SetProcessDpiAwarenessContext(System.IntPtr c); [DllImport(\"user32.dll\")] public static extern uint GetDpiForSystem();"; [W.U]::SetProcessDpiAwarenessContext([IntPtr](-4)) | Out-Null; [W.U]::GetDpiForSystem()'
+  Write-Host "Skala nr ${i}: $v dpi"; if ([int]$v -ge 144) { break } }
+$n = Count; 'Trzeci wydruk' | Out-Printer -Name $printer
+WaitFor 'wydruk przy skalowaniu odebrany' 90 { (Count) -gt $n }
+$own = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, (Get-Process PakerPDF | Select-Object -First 1).Id)
+WaitFor 'okno przy skalowaniu' 30 { $A::RootElement.FindFirst($T::Children, $own) }
+Start-Sleep 2; CheckWindow ($A::RootElement.FindFirst($T::Children, $own)) @(0)
+Write-Host "OK  wszystkie przyciski w oknie (skala $v dpi)"
