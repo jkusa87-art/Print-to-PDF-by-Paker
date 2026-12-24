@@ -115,9 +115,17 @@ a, .drop-icon { color:#9a3412; }
   header small, header .brand p { font-size: 11px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header > div:not(.sp):not(#paker-bar) { min-width: 0; }
   .foot { display: none !important; }
-  body > header.top .brand h1 .by { font-size: 12px; }
+  body > header.top .brand h1 .by { font-size: 12px; } #drop .drop-icon { display: none; } #drop h2 { margin: 2px 0; font-size: 1.2rem; } #drop p { margin: 5px 0; }
   main:has(> #drop:not([hidden])) { margin: 0 !important; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 14px !important; min-height: calc(100dvh - 78px); max-width: none; box-sizing: border-box; }
   main > #drop { margin: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; } main > #drop .formats { font-size: 12px; } main > .note { margin: 0; }
   body > footer { display: none; }
 }
+@media (max-width: 640px) and (min-height: 481px) {
+  body > header.top { min-height: 0 !important; padding: 5px 12px !important; gap: 10px; }
+  header img.logo { width: 32px !important; height: 32px !important; }
+  header h1 { font-size: 16px !important; line-height: 1.2 !important; margin: 0 !important; }
+  header small, header .brand p { font-size: 11.5px !important; line-height: 1.2 !important; margin: 0 !important; }
+  .tabsbar { padding: 4px 10px 0 !important; } .tabsbar .mtab { padding: 6px 10px !important; }
+}
+
 /* <<< telefon trzymany bokiem */
