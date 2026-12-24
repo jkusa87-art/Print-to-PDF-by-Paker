@@ -14,7 +14,7 @@ button, select, input { font: inherit; color: inherit; }
 .top { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
 .logo { width: 56px; height: 56px; object-fit: contain; }
 .brand h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
-.brand .by { font: inherit; color: inherit; }
+.brand .by { font-size: .76em; font-weight: 500; opacity: .7; }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
 .top-actions { margin-left: auto; display: flex; gap: 8px; }
 
