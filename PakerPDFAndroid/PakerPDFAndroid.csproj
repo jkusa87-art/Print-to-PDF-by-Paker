@@ -10,8 +10,8 @@
     <AssemblyName>PakerPrintToPdf</AssemblyName>
     <ApplicationId>io.github.jkusa87art.printtopdf</ApplicationId>
     <ApplicationTitle>Print to PDF by Paker</ApplicationTitle>
-    <ApplicationDisplayVersion>0.10.17</ApplicationDisplayVersion>
-    <ApplicationVersion>1017</ApplicationVersion>
+    <ApplicationDisplayVersion>0.10.18</ApplicationDisplayVersion>
+    <ApplicationVersion>1018</ApplicationVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
   </PropertyGroup>
