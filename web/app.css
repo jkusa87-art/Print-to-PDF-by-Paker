@@ -107,3 +107,17 @@ a, .drop-icon { color:#9a3412; }
   .printer:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 14px; margin-bottom: 8px; } .printer p { display: none; }
   .drop { padding: 12px 16px; } .drop-icon { display: none; } .drop h2 { margin: 2px 0; font-size: 1.2rem; } .drop p { margin: 4px 0; }
 }
+/* >>> telefon trzymany bokiem – standard Paker, wspolne/poziom.py */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  body > header.top { height: 44px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; padding-left: 10px !important; flex-wrap: nowrap !important; gap: 9px; align-items: center; }
+  header img.logo { width: 30px !important; height: 30px !important; flex: none; }
+  header h1 { font-size: 15px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header small, header .brand p { font-size: 11px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header > div:not(.sp):not(#paker-bar) { min-width: 0; }
+  .foot { display: none !important; }
+  body > header.top .brand h1 .by { font-size: 12px; }
+  main:has(> #drop:not([hidden])) { margin: 0 !important; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 14px !important; min-height: calc(100dvh - 78px); max-width: none; box-sizing: border-box; }
+  main > #drop { margin: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; } main > #drop .formats { font-size: 12px; } main > .note { margin: 0; }
+  body > footer { display: none; }
+}
+/* <<< telefon trzymany bokiem */
