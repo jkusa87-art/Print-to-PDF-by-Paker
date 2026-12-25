@@ -20,6 +20,7 @@ using Path = System.IO.Path;
 
 namespace PakerPdf.Droid;
 
+[IntentFilter(new[] { Intent.ActionMain }, Categories = new[] { Intent.CategoryLeanbackLauncher })] // kafelek na Android TV
 [Activity(Name = "io.github.jkusa87art.printtopdf.MainActivity", Label = "@string/app_name", MainLauncher = true, Exported = true,
     LaunchMode = LaunchMode.SingleTask, Theme = "@style/AppTheme",
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout |
