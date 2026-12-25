@@ -175,6 +175,10 @@ internal sealed class MainForm : Form
         foot.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         _status.AutoSize = true; _status.ForeColor = Color.Gray; _status.Anchor = AnchorStyles.Left; _status.Margin = new Padding(0);
         foot.Controls.Add(_status, 0, 0);
+        // instrukcje z ekranami programu, wspólne dla programów Paker
+        var how = new LinkLabel { Text = L.T("Jak to działa", "How it works"), AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(8, 0, 0, 0) };
+        how.LinkClicked += (_, _) => Updater.Open("https://pakersoft.com/pomoc/?app=print-to-pdf&lang=" + L.Lang);
+        foot.Controls.Add(how, 1, 0);
         root.Controls.Add(foot, 0, 4);
 
         AcceptButton = _save;

@@ -137,3 +137,11 @@ a, .drop-icon { color:#9a3412; }
   html body header.top :is(small, .brand p), html body header.top [data-tag]::after { content: attr(data-tag); display: block !important; font-size: 12px !important; font-weight: 400 !important; line-height: 1.25 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .75; }
 }
 /* <<< telefon trzymany bokiem */
+
+/* instrukcja „Jak to działa” */
+.how { text-align: center; margin: 14px 0 0; }
+#guide { width: min(960px, calc(100% - 20px)); height: min(700px, calc(100% - 20px)); max-width: none; max-height: none; padding: 8px 10px 10px; border: 0; gap: 4px; }
+#guide::backdrop { background: #000a; }
+#guide .ghead { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+#guide .gx { width: 40px; height: 40px; padding: 0; border: 0; background: none; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+#guide iframe { flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 8px; }

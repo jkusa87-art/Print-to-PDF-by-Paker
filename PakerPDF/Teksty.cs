@@ -24,6 +24,7 @@ internal static class Teksty
     };
     public static readonly Dictionary<string, string[]> More = new()
     {
+        ["Jak to działa"] = new[] { "So funktioniert es", "Comment ça marche", "Cómo funciona", "Come funziona", "Como funciona", "Zo werkt het", "Jak to funguje", "Ako to funguje", "Як це працює", "Как это работает", "Nasıl çalışır", "使用方法" },
         ["Ustawienia programu"] = new[] { "Programmeinstellungen", "Paramètres du programme", "Ajustes del programa", "Impostazioni del programma", "Definições do programa", "Programma-instellingen", "Nastavení programu", "Nastavenia programu", "Налаштування програми", "Настройки программы", "Program ayarları", "程序设置" },
         ["jak w systemie"] = new[] { "wie System", "comme le système", "como el sistema", "come il sistema", "como o sistema", "zoals systeem", "podle systému", "podľa systému", "як у системі", "как в системе", "sistem gibi", "跟随系统" },
         ["Język systemu"] = new[] { "Systemsprache", "Langue du système", "Idioma del sistema", "Lingua di sistema", "Idioma do sistema", "Systeemtaal", "Jazyk systému", "Jazyk systému", "Мова системи", "Язык системы", "Sistem dili", "系统语言" },

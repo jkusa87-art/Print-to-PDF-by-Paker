@@ -14,6 +14,7 @@ const $ = id => document.getElementById(id);
 // ───────────────────────── teksty ─────────────────────────
 const T = {
   pl: {
+    howTo: "Jak to działa", howOffline: "Do obejrzenia instrukcji potrzebny jest internet.",
     appName: "Drukuj do PDF by Paker", appShort: "Drukuj do PDF",
     tagline: 'drukuje i konwertuje do PDF', dropTitle: 'Upuść tutaj pliki',
     dropText: 'Zdjęcia, dokumenty i pliki PDF – zrobię z nich jeden PDF', pick: 'Wybierz pliki',
@@ -39,6 +40,7 @@ const T = {
     encrypted: 'PDF chroniony hasłem – pominięty', combined: 'Polaczone',
   },
   en: {
+    howTo: "How it works", howOffline: "You need an internet connection to view the guide.",
     appName: "Print to PDF by Paker", appShort: "Print to PDF",
     tagline: 'prints and converts to PDF', dropTitle: 'Drop files here',
     dropText: 'Photos, documents and PDF files – I will make one PDF out of them', pick: 'Choose files',
@@ -549,3 +551,17 @@ if ('launchQueue' in window) {
 applyLang();
 window.__print = { addFiles, make, get items() { return items; } };
 if (host) send({ cmd: 'ready' });
+
+// ───────────────────────── instrukcja „Jak to działa” (wspólna: pakersoft.com/pomoc) ─────────────────────────
+$('howTo').onclick = () => {
+  if (!navigator.onLine) { $('howMsg').textContent = t('howOffline'); return; }
+  $('howMsg').textContent = '';
+  const d = document.createElement('dialog'), dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  d.id = 'guide';
+  d.innerHTML = `<div class="ghead"><b></b><button type="button" class="gx">×</button></div><iframe src="https://pakersoft.com/pomoc/?app=print-to-pdf&embed=1&g=3&lang=${lang}&theme=${dark ? 'dark' : 'light'}"></iframe>`;
+  d.querySelector('b').textContent = d.querySelector('iframe').title = t('howTo');
+  const x = d.querySelector('.gx'); x.title = x.ariaLabel = t('close');
+  d.onclick = e => { if (e.target === d || e.target === x) d.close(); };
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); d.showModal();
+};
