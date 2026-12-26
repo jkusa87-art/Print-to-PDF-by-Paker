@@ -15,7 +15,7 @@
 
   <Properties>
     <DisplayName>Print to PDF by Paker</DisplayName>
-    <PublisherDisplayName>Jacek Kusa</PublisherDisplayName>
+    <PublisherDisplayName>PakerSoft.com</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Free PDF printer and PDF merger.</Description>
   </Properties>
