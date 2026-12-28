@@ -74,22 +74,30 @@ internal static class Printer
         }
         catch (Exception ex) { log.WriteLine("Folder kolejki: " + ex.Message); return 2; }
 
-        int rc = RunPowerShell(InstallScript(), log);
+        int rc = 0;
+        try
+        {
+            if (!PrinterSetup.EnsureDriver(Driver, log)) { log.WriteLine("BRAK_STEROWNIKA"); rc = 3; }
+            else
+            {
+                PrinterSetup.EnsurePort(PortFile, log);
+                PrinterSetup.AddPrinter(Name, Driver, PortFile, log);
+                log.WriteLine("OK");
+            }
+        }
+        catch (Exception ex) { log.WriteLine("Drukarka: " + ex.Message); rc = 1; }
         // budzenie programu przy drukowaniu; niepowodzenie nie przeszkadza samej drukarce
         try
         {
             File.WriteAllText(StartMarker, "");
-            RunPowerShell($@"
-$ErrorActionPreference = 'Stop'
-wevtutil sl 'Microsoft-Windows-PrintService/Operational' /e:true
-Register-ScheduledTask -TaskPath '\Paker\' -TaskName '{TaskName}' -Xml '{Ps(TaskXml(Environment.ProcessPath!))}' -Force | Out-Null
-Write-Output 'Zadanie OK'
-", log);
+            PrinterSetup.AddTask(TaskName, TaskXml(Environment.ProcessPath!));
+            log.WriteLine("Zadanie OK");
         }
         catch (Exception ex) { log.WriteLine("Zadanie: " + ex.Message); }
         return rc;
     }
 
+    // skrypty tylko dla wersji ze Sklepu (RunElevated)
     private static string InstallScript()
     {
         string port = Ps(PortFile), name = Ps(Name), drv = Ps(Driver);
@@ -128,14 +136,17 @@ Write-Output 'OK'
     /// <summary>Usuwa drukarkę i jej port (przy odinstalowaniu).</summary>
     public static int Uninstall(TextWriter log)
     {
-        int rc = RunPowerShell(UninstallScript(), log);
+        int rc = 0;
+        PrinterSetup.RemoveTask(TaskName);
+        try { PrinterSetup.RemovePrinter(Name, log); Thread.Sleep(500); PrinterSetup.RemovePort(PortFile, log); }
+        catch (Exception ex) { log.WriteLine("Usuwanie: " + ex.Message); rc = 1; }
         try { if (Directory.Exists(SpoolDir)) Directory.Delete(SpoolDir, true); } catch { }
         return rc;
     }
 
     /// <summary>
     /// Wersja ze Sklepu: program z pakietu MSIX nie ma uprawnień administratora, więc sam uruchamia PowerShell
-    /// z oknem UAC (ten sam skrypt co instalator). Folder kolejki dostaje prawa dla użytkowników w tym samym skrypcie.
+    /// z oknem UAC (program z pakietu nie może sam uruchomić się jako administrator). Folder kolejki dostaje prawa dla użytkowników w tym samym skrypcie.
     /// </summary>
     public static int RunElevated(bool install)
     {
@@ -163,27 +174,6 @@ Remove-Item -Recurse -Force '{Ps(Path.GetDirectoryName(SpoolDir)!)}' -ErrorActio
     }
 
     private static string Ps(string s) => s.Replace("'", "''");
-
-    private static int RunPowerShell(string script, TextWriter log)
-    {
-        string ps = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
-        var psi = new ProcessStartInfo(ps)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var a in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
-                     Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)) })
-            psi.ArgumentList.Add(a);
-        using var p = Process.Start(psi)!;
-        string o = p.StandardOutput.ReadToEnd(), e = p.StandardError.ReadToEnd();
-        p.WaitForExit();
-        log.WriteLine(o.Trim());
-        if (e.Trim().Length > 0) log.WriteLine(e.Trim());
-        return p.ExitCode;
-    }
 
     /// <summary>Użytkownicy muszą móc zabrać (przenieść/usunąć) plik zapisany przez bufor wydruku.</summary>
     private static void GrantUsersModify(string dir)

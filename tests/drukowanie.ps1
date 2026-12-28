@@ -11,7 +11,20 @@ function WaitFor($what, $sec, [scriptblock]$test) {
   throw "Nie udalo sie: $what"
 }
 function Count { @(Get-ChildItem $jobs -Filter *.pdf -ErrorAction SilentlyContinue | Where-Object Length -gt 500).Count }
+# Windows bez gotowego sterownika PDF; instalator ma go dołożyć i nie wolno mu użyć PowerShella (blokuje go Norton)
+Get-Printer | Where-Object DriverName -eq 'Microsoft Print To PDF' | Remove-Printer
+Restart-Service Spooler -Force; Start-Sleep 3
+try { Remove-PrinterDriver -Name 'Microsoft Print To PDF' } catch { Write-Host "Sterownik zostaje: $_" }
+Write-Host "Sterownik przed instalacja: $([bool](Get-PrinterDriver -Name 'Microsoft Print To PDF' -ErrorAction SilentlyContinue))"
+Register-CimIndicationEvent -ClassName Win32_ProcessStartTrace -SourceIdentifier procesy | Out-Null
 $p = Start-Process $Setup '/S' -PassThru -Wait
+Start-Sleep 3
+$names = @(Get-Event -SourceIdentifier procesy | ForEach-Object { $_.SourceEventArgs.NewEvent.ProcessName })
+Unregister-Event procesy; Write-Host "Uruchomione przy instalacji: $(($names | Sort-Object -Unique) -join ', ')"
+if ($names -notcontains 'PakerPDF.exe') { throw 'Podglad procesow nie dziala' }
+if ($names -match '^(powershell|pwsh)') { throw 'Instalator uruchomil PowerShella' }
+Write-Host 'OK  instalacja bez PowerShella'
+Get-Content "$env:ProgramData\Paker\PrintToPDF\install.log" | Write-Host
 if ($p.ExitCode -ne 0) { throw "Instalator: $($p.ExitCode)" }
 WaitFor 'drukarka zainstalowana' 20 { Get-Printer -Name $printer -ErrorAction SilentlyContinue }
 WaitFor 'program dziala po cichej instalacji' 30 { Get-Process PakerPDF -ErrorAction SilentlyContinue }
@@ -68,3 +81,10 @@ $own = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdPrope
 WaitFor 'okno przy skalowaniu' 30 { $A::RootElement.FindFirst($T::Children, $own) }
 Start-Sleep 2; CheckWindow ($A::RootElement.FindFirst($T::Children, $own)) @(0)
 Write-Host "OK  wszystkie przyciski w oknie (skala $v dpi)"
+
+# Odinstalowanie usuwa drukarkę, port i zadanie
+[Dpi]::SystemParametersInfo(0x9F, 0, [IntPtr]::Zero, 1) | Out-Null
+Start-Process 'C:\Program Files\Print to PDF by Paker\Odinstaluj.exe' '/S' -Wait
+WaitFor 'drukarka usunieta' 60 { -not (Get-Printer -Name $printer -ErrorAction SilentlyContinue) }
+WaitFor 'port usuniety' 20 { -not (Get-PrinterPort | Where-Object Name -like '*PrintToPDF-by-Paker*') }
+WaitFor 'zadanie usuniete' 10 { -not (Get-ScheduledTask -TaskPath '\Paker\' -TaskName 'Print to PDF' -ErrorAction SilentlyContinue) }
