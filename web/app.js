@@ -502,7 +502,7 @@ window.PakerPdf = {
     } else if (m.event === 'saved') $('status').textContent = t('saved', { f: m.name });
     else if (m.event === 'info') { version = m.version; $('setVer').textContent = m.version; }
     else if (m.event === 'upToDate') $('updMsg').textContent = t('upToDate', { v: version });
-    else if (m.event === 'update') { $('updMsg').textContent = ''; if (confirm(t('updAvail', { v: m.version }))) send({ cmd: 'updateInstall' }); }
+    else if (m.event === 'update') { $('updMsg').textContent = ''; const run = () => send({ cmd: 'updateInstall' }); if (window.PakerWersja) window.PakerWersja.ask(m.version, m.current, run, m.manual); else if (confirm(t('updAvail', { v: m.version }))) run(); }
     else if (m.event === 'updateProgress') $('updMsg').textContent = t('updating', { p: m.percent });
     else if (m.event === 'updateFailed') $('updMsg').textContent = t('updFail');
     else if (m.event === 'updateNeedsPermission') $('updMsg').textContent = t('allowInstall');
