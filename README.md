@@ -24,7 +24,7 @@ Zawsze najnowsza wersja. Za darmo i bez konta.
 
 | System | Plik |
 |---|---|
-| **Windows 10 i 11** | [`PakerPDF-Setup-0.10.22.exe`](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest) |
+| **Windows 10 i 11** | [`PakerPDF-Setup-0.10.23.exe`](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest) |
 | **Android** | [`PrintToPDF-Android.apk`](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest/download/PrintToPDF-Android.apk) |
 
 Windows może pokazać ostrzeżenie SmartScreen, bo pliki nie mają płatnego podpisu cyfrowego. Sumy kontrolne są w pliku `SHA256SUMS.txt` przy wydaniu.

@@ -8,7 +8,7 @@ namespace PakerPdf;
 /// </summary>
 internal sealed class MainForm : Form
 {
-    public static readonly Color Accent = Color.FromArgb(222, 98, 30);
+    public static readonly Color Accent = Color.FromArgb(249, 115, 22);
 
     private sealed class Item
     {
@@ -78,9 +78,9 @@ internal sealed class MainForm : Form
 
         // ── pasek „drukarka nie jest zainstalowana” ──
         _printerBar.AutoSize = true; _printerBar.Dock = DockStyle.Top; _printerBar.Padding = new Padding(8); _printerBar.Margin = new Padding(0, 0, 0, 8);
-        _printerBar.BackColor = Color.FromArgb(255, 241, 229);
+        _printerBar.BackColor = Color.FromArgb(255, 241, 230);
         var pbFlow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false };
-        pbFlow.Controls.Add(new Label { AutoSize = true, ForeColor = Color.FromArgb(125, 60, 10), Margin = new Padding(0, 6, 10, 0),
+        pbFlow.Controls.Add(new Label { AutoSize = true, ForeColor = Color.FromArgb(154, 52, 18), Margin = new Padding(0, 6, 10, 0),
             Text = L.T("Drukarka „Print to PDF by Paker” nie jest zainstalowana.", "The “Print to PDF by Paker” printer is not installed.") });
         var installBtn = new PakerButton { Text = L.T("Zainstaluj drukarkę", "Install printer"), AutoSize = true };
         installBtn.Click += (_, _) => { App.InstallPrinterElevated(this); RefreshPrinterBar(); };
@@ -221,8 +221,8 @@ internal sealed class MainForm : Form
     private void StyleAccent()
     {
         _settings.Picture = PakerFlags.GearIcon(72, Theme.Text); _settings.Invalidate();
-        _printerBar.BackColor = Theme.IsDark ? Color.FromArgb(76, 46, 28) : Color.FromArgb(255, 241, 229);
-        foreach (Control c in _printerBar.Controls[0].Controls) if (c is Label l) l.ForeColor = Theme.IsDark ? Color.FromArgb(255, 218, 185) : Color.FromArgb(125, 60, 10);
+        _printerBar.BackColor = Theme.IsDark ? Color.FromArgb(58, 42, 32) : Color.FromArgb(255, 241, 230);
+        foreach (Control c in _printerBar.Controls[0].Controls) if (c is Label l) l.ForeColor = Theme.IsDark ? Color.FromArgb(253, 186, 116) : Color.FromArgb(154, 52, 18);
         _empty.BackColor = Theme.Surface;
         _empty.ForeColor = Theme.SubText;
         _empty.Parent!.BackColor = Theme.Surface;

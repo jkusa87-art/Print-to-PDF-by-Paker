@@ -37,7 +37,7 @@ internal class PakerButton : Button
     {
         var g = e.Graphics; g.Clear(Parent is { } pa && pa.BackColor.A == 255 ? pa.BackColor : Theme.Bg); g.SmoothingMode = SmoothingMode.AntiAlias; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         var r = new RectangleF(1, 1, Width - 2.5f, Height - 2.5f); float d = LogicalToDeviceUnits(16);
-        Color fill = Primary ? MainForm.Accent : Selected ? Theme.Choice : Theme.Surface, line = Primary ? MainForm.Accent : Selected ? Theme.Blue : Theme.Border, ink = Primary ? Color.White : Theme.Text;
+        Color fill = Primary ? MainForm.Accent : Selected ? Theme.Choice : Theme.Surface, line = Primary ? MainForm.Accent : Selected ? Theme.Blue : Theme.Border, ink = Primary ? Color.FromArgb(16, 24, 40) : Theme.Text;
         if (!Enabled) { fill = Theme.Bg; line = Theme.Border; ink = Theme.SubText; }
         else if (_down) fill = Mix(fill, Color.Black, 0.12f);
         else if (_hover) fill = Mix(fill, Theme.IsDark ? Color.White : Color.Black, 0.06f);

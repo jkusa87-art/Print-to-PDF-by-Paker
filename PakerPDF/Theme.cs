@@ -29,15 +29,15 @@ internal static class Theme
     }
 
     // ── kolory ──
-    public static Color Bg => IsDark ? Color.FromArgb(13, 21, 38) : Color.FromArgb(243, 245, 249);
-    public static Color Surface => IsDark ? Color.FromArgb(24, 38, 63) : Color.White;
-    public static Color Text => IsDark ? Color.FromArgb(232, 238, 248) : Color.FromArgb(20, 33, 58);
-    public static Color SubText => IsDark ? Color.FromArgb(159, 176, 200) : Color.FromArgb(93, 107, 130);
-    public static Color Border => IsDark ? Color.FromArgb(42, 58, 87) : Color.FromArgb(210, 217, 229);
+    public static Color Bg => IsDark ? Color.FromArgb(11, 16, 27) : Color.FromArgb(246, 247, 250);
+    public static Color Surface => IsDark ? Color.FromArgb(20, 27, 42) : Color.White;
+    public static Color Text => IsDark ? Color.FromArgb(243, 246, 251) : Color.FromArgb(16, 24, 40);
+    public static Color SubText => IsDark ? Color.FromArgb(179, 191, 211) : Color.FromArgb(75, 88, 112);
+    public static Color Border => IsDark ? Color.FromArgb(38, 49, 71) : Color.FromArgb(225, 230, 238);
     public static Color Button => Surface;
-    public static Color Hover => IsDark ? Color.FromArgb(31, 48, 80) : Color.FromArgb(238, 242, 248);
-    public static Color Choice => IsDark ? Color.FromArgb(28, 47, 80) : Color.FromArgb(227, 240, 255);
-    public static readonly Color Blue = Color.FromArgb(59, 158, 255);
+    public static Color Hover => IsDark ? Color.FromArgb(31, 40, 58) : Color.FromArgb(238, 241, 247);
+    public static Color Choice => IsDark ? Color.FromArgb(58, 42, 32) : Color.FromArgb(255, 241, 230);
+    public static readonly Color Blue = Color.FromArgb(249, 115, 22);
 
     // ── Win32: ciemny pasek tytułu + ciemny tryb kontrolek ──
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
@@ -107,7 +107,7 @@ internal static class Theme
                 break;
             case CheckBox cb: cb.ForeColor = Text; cb.BackColor = Color.Transparent; break;
             case RadioButton rb: rb.ForeColor = Text; rb.BackColor = Color.Transparent; break;
-            case LinkLabel ll: ll.ForeColor = Text; ll.LinkColor = dark ? Color.FromArgb(255, 170, 90) : MainForm.Accent; ll.BackColor = Color.Transparent; break;
+            case LinkLabel ll: ll.ForeColor = Text; ll.LinkColor = dark ? Color.FromArgb(253, 186, 116) : Color.FromArgb(154, 52, 18); ll.BackColor = Color.Transparent; break;
             case Label lbl:
                 // zachowaj „przygaszone” etykiety jako subtelniejsze
                 bool muted = lbl.Tag as string == "muted" || lbl.ForeColor == Color.DimGray || lbl.ForeColor == Color.Gray || lbl.ForeColor == SubText;
@@ -132,7 +132,7 @@ internal static class Theme
     {
         bool dark = IsDark;
         m.Renderer = dark ? DarkRenderer : new ToolStripProfessionalRenderer();
-        m.BackColor = dark ? Color.FromArgb(32, 32, 32) : SystemColors.Menu;
+        m.BackColor = dark ? Color.FromArgb(20, 27, 42) : SystemColors.Menu;
         m.ForeColor = Text;
     }
 
@@ -145,7 +145,7 @@ internal static class Theme
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            e.TextColor = e.Item.Enabled ? Color.FromArgb(240, 240, 240) : Color.FromArgb(125, 125, 128);
+            e.TextColor = e.Item.Enabled ? Color.FromArgb(243, 246, 251) : Color.FromArgb(125, 135, 155);
             base.OnRenderItemText(e);
         }
 
@@ -158,10 +158,10 @@ internal static class Theme
 
     private sealed class DarkColors : ProfessionalColorTable
     {
-        private static readonly Color Bg0 = Color.FromArgb(32, 32, 32);
-        private static readonly Color Hov = Color.FromArgb(62, 62, 66);
-        private static readonly Color Sel = Color.FromArgb(70, 70, 74);
-        private static readonly Color Bord = Color.FromArgb(70, 70, 73);
+        private static readonly Color Bg0 = Color.FromArgb(20, 27, 42);
+        private static readonly Color Hov = Color.FromArgb(31, 40, 58);
+        private static readonly Color Sel = Color.FromArgb(38, 49, 71);
+        private static readonly Color Bord = Color.FromArgb(38, 49, 71);
         public override Color ToolStripGradientBegin => Bg0;
         public override Color ToolStripGradientMiddle => Bg0;
         public override Color ToolStripGradientEnd => Bg0;

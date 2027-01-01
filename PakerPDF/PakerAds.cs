@@ -77,7 +77,7 @@ internal static class PakerAds
         private Color Ink => Dark ? Color.FromArgb(240, 240, 240) : Color.FromArgb(29, 29, 31);
         private Color Muted => Dark ? Color.FromArgb(178, 184, 196) : Color.FromArgb(90, 90, 96);
         private Color Line => Dark ? Color.FromArgb(70, 74, 84) : Color.FromArgb(215, 215, 220);
-        private static readonly Color Accent = Color.FromArgb(240, 138, 36);
+        private static readonly Color Accent = Color.FromArgb(249, 115, 22);
 
         private readonly string _short, _long;
         private Image? _picture, _icon;
