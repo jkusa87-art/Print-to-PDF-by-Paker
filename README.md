@@ -165,7 +165,7 @@ Jeśli program Ci się przydaje, zostaw ⭐ na GitHubie – dzięki temu łatwie
 ## Jak to działa (dla dociekliwych)
 Drukarka używa wbudowanego w Windows sterownika *Microsoft Print To PDF*, ale zamiast okna „Zapisz jako” zapisuje wydruk
 do folderu kolejki `C:\ProgramData\Paker\PrintToPDF\spool`. Program działający w tle odbiera plik, nadaje mu nazwę dokumentu
-i pokazuje go w oknie. Bez Ghostscripta i bez dodatkowych sterowników. Łączenie PDF – biblioteka [PDFsharp](https://www.pdfsharp.com) (MIT).
+i pokazuje go w oknie. Bez Ghostscripta i bez dodatkowych sterowników. [Składniki](THIRD-PARTY-NOTICES.txt).
 
 ## Budowanie
 `build.cmd` – wymaga .NET 8 SDK i NSIS 3. Wersję testową buduje też GitHub Actions („Wersja testowa”).

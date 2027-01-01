@@ -113,4 +113,4 @@ Uninstall via Windows Settings → Apps → Print to PDF by Paker – the printe
 ## How it works
 The printer uses Windows' built-in *Microsoft Print To PDF* driver, but instead of a “Save as” dialog it writes the job to
 `C:\ProgramData\Paker\PrintToPDF\spool`, where the background program picks it up. No Ghostscript, no extra drivers.
-PDF merging: [PDFsharp](https://www.pdfsharp.com) (MIT).
+[Components](THIRD-PARTY-NOTICES.txt).
