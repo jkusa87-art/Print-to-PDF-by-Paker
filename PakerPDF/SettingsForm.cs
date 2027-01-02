@@ -1,10 +1,8 @@
 namespace PakerPdf;
 
-/// <summary>Okno „Ustawienia”: język, motyw, co robić z wydrukiem, start z Windows, drukarka.</summary>
+/// <summary>Ustawienia programu: co robić z wydrukiem, start z Windows, drukarka. Wygląd i język są w menu pod kołem zębatym (PakerMenu).</summary>
 internal sealed class SettingsForm : Form
 {
-    private string _lang = Settings.Get("Language", "");
-    private int _theme = (int)Theme.Current;
     private readonly RadioButton _modeWindow = new(), _modeAuto = new();
     private readonly TextBox _folder = new() { ReadOnly = true };
     private readonly PakerButton _browse = new();
@@ -12,12 +10,9 @@ internal sealed class SettingsForm : Form
     private readonly Label _printerState = new();
     private readonly PakerButton _printerBtn = new();
 
-    /// <summary>Czy zmieniono język (okno główne trzeba zbudować od nowa).</summary>
-    public bool LanguageChanged { get; private set; }
-
     public SettingsForm()
     {
-        Text = L.T("Ustawienia", "Settings");
+        Text = L.T("Ustawienia programu", "Program settings");
         Icon = App.Icon;
         Font = new Font("Segoe UI", 9f);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -28,20 +23,10 @@ internal sealed class SettingsForm : Form
         AutoSize = true;
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
 
-        // dwie zakładki: „Ustawienia” (tryb i język, jak w każdym programie Paker) i „Ustawienia programu”
         var shell = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Padding = new Padding(14, 10, 14, 12), Dock = DockStyle.Fill };
         Controls.Add(shell);
-        var tabs = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 0, 0, 12) };
-        var general = GeneralPage();
-        var t = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0), Visible = false };
-        var pages = new Control[] { general, t }; var heads = new List<PakerTab>();
-        void Show(int n) { SuspendLayout(); for (int k = 0; k < 2; k++) { pages[k].Visible = k == n; heads[k].Selected = k == n; heads[k].Invalidate(); } ResumeLayout(true); }
-        foreach (var name in new[] { L.T("Ustawienia", "Settings"), L.T("Ustawienia programu", "Program settings") })
-        {
-            int n = heads.Count; var h = new PakerTab { Text = name, AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0), AccessibleRole = AccessibleRole.PageTab };
-            h.Click += (_, _) => Show(n); heads.Add(h); tabs.Controls.Add(h);
-        }
-        shell.Controls.Add(tabs); shell.Controls.Add(general); shell.Controls.Add(t);
+        var t = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0) };
+        shell.Controls.Add(t);
         t.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         t.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         int row = 0;
@@ -169,38 +154,10 @@ internal sealed class SettingsForm : Form
         buttons.Controls.Add(cancel);
         buttons.Controls.Add(ok);
         shell.Controls.Add(buttons);
-        Show(0);
-        Load += (_, _) => { var a = general.GetPreferredSize(Size.Empty); var b = t.GetPreferredSize(Size.Empty); general.MinimumSize = t.MinimumSize = new Size(Math.Max(a.Width, b.Width), Math.Max(a.Height, b.Height)); }; // okno nie skacze przy zmianie zakładki
         AcceptButton = ok;
         CancelButton = cancel;
 
         Theme.Hook(this);
-    }
-
-    /// <summary>Tryb i język: te same nazwy, ikony i flagi co w pozostałych programach Paker.</summary>
-    private Control GeneralPage()
-    {
-        var p = new TableLayoutPanel { AutoSize = true, ColumnCount = 6, Margin = new Padding(0) };
-        for (int i = 0; i < 6; i++) p.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 6));
-        void Group(IReadOnlyList<PakerButton> l, int per, int row, Func<int, bool> chosen, Action<int> pick)
-        {
-            for (int k = 0; k < l.Count; k++)
-            {
-                int n = k; var b = l[k]; b.Selected = chosen(k); b.Dock = DockStyle.Fill; b.Height = LogicalToDeviceUnits(per == 3 ? 44 : 36); b.Margin = new Padding(3);
-                b.Click += (_, _) => { pick(n); for (int q = 0; q < l.Count; q++) { l[q].Selected = q == n; l[q].Invalidate(); } };
-                p.Controls.Add(b, k % per * (6 / per), row + k / per); p.SetColumnSpan(b, 6 / per);
-            }
-        }
-        var modes = new[] { ("auto", L.T("jak w systemie", "follow system")), ("light", L.T("Jasny", "Light")), ("dark", L.T("Ciemny", "Dark")) };
-        Group(modes.Select(m => new PakerButton { Text = m.Item2, Picture = PakerFlags.ThemeIcon(m.Item1, 44, Theme.Text) }).ToList(), 3, 0, k => k == _theme, k => _theme = k);
-        var head = new Label { Text = L.T("Język:", "Language:").TrimEnd(':', '：', ' '), AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(3, 12, 0, 4) };
-        p.Controls.Add(head, 0, 1); p.SetColumnSpan(head, 6);
-        var langs = new List<PakerButton> { new() { Text = L.T("Język systemu", "System language"), Picture = PakerFlags.Circle("auto", 44, Theme.SubText, Theme.Text) } };
-        langs.AddRange(L.Codes.Select(c => new PakerButton { Text = L.Names[c], Picture = PakerFlags.Circle(c, 44, Theme.SubText, Theme.Text) }));
-        Group(langs, 2, 2, k => k == 0 ? _lang.Length == 0 : _lang == L.Codes[k - 1], k => _lang = k == 0 ? "" : L.Codes[k - 1]);
-        var site = new LinkLabel { Text = L.T("Strona programu", "Program website"), AutoSize = true, Margin = new Padding(3, 12, 0, 0) };
-        site.LinkClicked += (_, _) => Updater.Open(Updater.ProjectPage); p.Controls.Add(site, 0, 11); p.SetColumnSpan(site, 6);
-        return p;
     }
 
     public static string AutoSaveFolder
@@ -233,10 +190,6 @@ internal sealed class SettingsForm : Form
                 return false;
             }
         }
-        string lang = _lang;
-        LanguageChanged = lang != Settings.Get("Language", "");
-        Settings.Set("Language", lang);
-        Theme.Current = (Theme.Mode)_theme;
         Settings.SetBool("AutoSave", _modeAuto.Checked);
         Settings.Set("AutoSaveFolder", _folder.Text);
         Settings.SetBool("OpenAfterSave", _openAfter.Checked);
@@ -245,7 +198,6 @@ internal sealed class SettingsForm : Form
         App.TrayIcon = _tray.Checked;
         if (Store.IsPackaged) Store.SetStartupEnabled(_startup.Checked);
         else Updater.AutoCheck = _autoUpdate.Checked;
-        L.Reload();
         return true;
     }
 }

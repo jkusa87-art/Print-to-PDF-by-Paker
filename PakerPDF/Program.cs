@@ -191,7 +191,21 @@ internal sealed class App : ApplicationContext
         ShowWindow();
     }
 
-    /// <summary>Okno ustawień (z okna głównego albo z ikony przy zegarze).</summary>
+    /// <summary>Menu pod kołem zębatym: wygląd, język, ustawienia programu, instrukcja i strona.</summary>
+    public static void OpenMenu(Control gear)
+    {
+        var app = _current; if (app == null) return;
+        string lang = Settings.Get("Language", "");
+        PakerMenu.Open(gear, L.Lang, (int)Theme.Current, k => { Theme.Current = (Theme.Mode)k; app._form.ApplyTheme(); }, L.Codes.Select(c => (c, L.Names[c])), lang.Length == 0 ? "auto" : lang, ChangeLanguage,
+            new (string, string, Action)[]
+            {
+                ("own", L.T("Ustawienia programu", "Program settings"), OpenSettings),
+                ("how", L.T("Jak to działa", "How it works"), () => Updater.Open($"https://pakersoft.com/pomoc/?app=print-to-pdf&lang={L.Lang}&theme={(Theme.IsDark ? "dark" : "light")}")),
+                ("web", L.T("Strona programu", "Program website"), () => Updater.Open(Updater.ProjectPage))
+            });
+    }
+
+    /// <summary>Okno ustawień programu (z menu albo z ikony przy zegarze).</summary>
     public static void OpenSettings()
     {
         var app = _current;
@@ -200,29 +214,29 @@ internal sealed class App : ApplicationContext
         using var f = new SettingsForm();
         if (f.ShowDialog(app._form) != DialogResult.OK) return;
         app._tray.Visible = TrayIcon;
+        app._form.ApplyTheme();
+        app._form.SyncSettings();
+    }
 
-        if (f.LanguageChanged)
-        {
-            // nowe okno w nowym języku, z tą samą listą dokumentów
-            var old = app._form;
-            var items = old.ExportItems();
-            string name = old.FileNameText;
-            var bounds = old.Bounds;
-            app._form = new MainForm();
-            _ = app._form.Handle;
-            app._form.ImportItems(items, name);
-            app._form.StartPosition = FormStartPosition.Manual;
-            app._form.Bounds = bounds;
-            old.Hide();
-            old.Dispose();
-            app.BuildTrayMenu();
-            app.ShowWindow();
-        }
-        else
-        {
-            app._form.ApplyTheme();
-            app._form.SyncSettings();
-        }
+    private static void ChangeLanguage(string code)
+    {
+        var app = _current; string lang = code == "auto" ? "" : code;
+        if (app == null || lang == Settings.Get("Language", "")) return;
+        Settings.Set("Language", lang); L.Reload();
+        // nowe okno w nowym języku, z tą samą listą dokumentów
+        var old = app._form;
+        var items = old.ExportItems();
+        string name = old.FileNameText;
+        var bounds = old.Bounds;
+        app._form = new MainForm();
+        _ = app._form.Handle;
+        app._form.ImportItems(items, name);
+        app._form.StartPosition = FormStartPosition.Manual;
+        app._form.Bounds = bounds;
+        old.Hide();
+        old.Dispose();
+        app.BuildTrayMenu();
+        app.ShowWindow();
     }
 
     /// <summary>Instalacja/naprawa drukarki z uprawnieniami administratora.</summary>

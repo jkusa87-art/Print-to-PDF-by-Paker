@@ -24,7 +24,7 @@ Always the latest version. Free, no account needed.
 
 | System | File |
 |---|---|
-| **Windows 10 and 11** | [`PakerPDF-Setup-0.10.23.exe`](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest) |
+| **Windows 10 and 11** | [`PakerPDF-Setup-0.10.24.exe`](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest) |
 | **Android** | [`PrintToPDF-Android.apk`](https://github.com/jkusa87-art/Print-to-PDF-by-Paker/releases/latest/download/PrintToPDF-Android.apk) |
 
 Windows may show a SmartScreen warning because the files have no paid digital signature. Checksums are in `SHA256SUMS.txt` next to the release.
